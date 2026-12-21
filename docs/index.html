@@ -79,7 +79,19 @@
 <a class="btn" href="report.html">See a real report</a>
 <a class="btn" href="https://github.com/Claniel/minecraft-server-optimizer">Source on GitHub</a>
 </div>
+<figure class="demo"><img src="demo.svg" alt="The chat summary of /advisor scan on a Paper 26.3 server: critical, recommended and optional findings with apply buttons" width="1170" height="396">
+<figcaption>The summary of <code>/advisor scan</code> from a real CI run. Every line is clickable in game.</figcaption></figure>
 </section>
+
+<h2 id="real">A real scan, apply and rollback</h2>
+<p>From a CI run: Paper 26.3 in a container with 2 CPUs and 3 GB, five real plugins, and a test world with 128 hoppers and 260 armor stands in one chunk.</p>
+<div class="stats">
+<div class="stat"><b class="crit">1</b><span>critical: the heap does not fit in the container</span></div>
+<div class="stat"><b class="rec">20</b><span>recommended, 7 of them in the safe set</span></div>
+<div class="stat"><b class="opt">18</b><span>optional, for you to decide</span></div>
+<div class="stat"><b class="ok">14</b><span>lines changed by apply, rolled back byte for byte</span></div>
+</div>
+<p><a href="report.html">Read the whole report</a>, or download it as <a href="sample/report.md">Markdown</a> or <a href="sample/report.json">JSON</a>.</p>
 
 <h2 id="install">Install</h2>
 <p>Paper, Purpur or Folia 1.21.11 or 26.3, or Spigot 1.21.11 (scan only). Java 21 or newer. Put the jar in <code>plugins/</code> and restart:</p>
@@ -131,7 +143,7 @@
 <tbody>
 <tr><td>Paper 1.21.11, 26.3</td><td class="ok">yes</td><td class="ok">yes</td><td class="ok">yes</td></tr>
 <tr><td>Purpur 1.21.11, 26.3</td><td class="ok">yes, plus purpur.yml</td><td class="ok">yes</td><td class="ok">yes</td></tr>
-<tr><td>Folia 26.3</td><td class="ok">yes</td><td class="ok">yes</td><td class="muted">skipped</td></tr>
+<tr><td>Folia 26.3</td><td class="ok">server.properties, JVM, memory, plugins</td><td class="ok">yes, server.properties</td><td class="muted">skipped</td></tr>
 <tr><td>Spigot 1.21.11</td><td class="ok">yes</td><td class="muted">no, copy from the report</td><td class="ok">yes</td></tr>
 </tbody></table></div>
 <p class="muted">All of these run on real servers in CI on every change: scan, apply, restart, rollback and restart again (Spigot: scan, and apply must refuse).</p>

@@ -37,7 +37,7 @@ AQUA = "#79c0ff"
 def chat_lines(console):
     """The chat summary that /advisor scan printed in the console."""
     lines = console.splitlines()
-    start = next(i for i, l in enumerate(lines) if l.startswith(">>> advisor scan"))
+    start = next(i for i, l in enumerate(lines) if l.endswith("Scanning the server. This changes nothing."))
     out = []
     for line in lines[start + 1:]:
         m = re.match(r"^\[[0-9:]+ INFO\]: (.*)$", line)
@@ -52,7 +52,8 @@ def chat_lines(console):
     return out
 
 
-def svg(lines, title, width=900):
+def svg(lines, title):
+    width = max(900, int(48 + 7.9 * max(len(x) for x in lines)))
     line_h = 22
     top = 64
     height = top + line_h * len(lines) + 24
@@ -141,9 +142,10 @@ def markdown(md):
                 rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
                 i += 1
             head, body = rows[0], [r for r in rows[2:]]
-            t = ['<div class="table"><table><thead><tr>']
-            t += [f"<th>{inline(c)}</th>" for c in head]
-            t.append("</tr></thead><tbody>")
+            t = ['<div class="table"><table>']
+            if any(head):
+                t.append("<thead><tr>" + "".join(f"<th>{inline(c)}</th>" for c in head) + "</tr></thead>")
+            t.append("<tbody>")
             for r in body:
                 t.append("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>")
             t.append("</tbody></table></div>")

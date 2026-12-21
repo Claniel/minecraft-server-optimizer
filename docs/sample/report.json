@@ -1,0 +1,1831 @@
+{
+  "generator": "ServerOptimizer 1.0.0",
+  "generated_at": "2026-12-21T21:51:35Z",
+  "data": {
+    "source": "bundled",
+    "description": "bundled snapshot, plugin profiles 2026-12-21, benchmarks not run yet",
+    "settings": 49,
+    "plugin_profiles": 21,
+    "benchmarks_generated_at": null
+  },
+  "profile": {
+    "playstyle": "survival",
+    "players": 30,
+    "players_from": "max-players"
+  },
+  "server": {
+    "software": "Paper",
+    "key": "paper",
+    "version": "26.3-277-1f0289c (MC: 26.3)",
+    "minecraft": "26.3",
+    "folia": false
+  },
+  "java": {
+    "version": "25.0.5.1",
+    "feature": 25,
+    "vendor": "Eclipse Adoptium",
+    "vm": "OpenJDK 64-Bit Server VM",
+    "os": "Linux amd64"
+  },
+  "jvm": {
+    "args": [
+      "-Xms1G",
+      "-Xmx2560M"
+    ],
+    "xmx_mb": 2560,
+    "xms_mb": 1024,
+    "max_heap_mb": 2560,
+    "max_ram_percentage": null,
+    "gc": "G1",
+    "tuning": "none",
+    "cpus": 2,
+    "memory_limit_mb": 3072,
+    "memory_source": "container"
+  },
+  "performance": {
+    "source": "spark",
+    "tps_1m": 19.45052106597123,
+    "tps_5m": 19.887634514506626,
+    "tps_15m": 19.9624040218242,
+    "mspt_mean": 49.14154386440678,
+    "mspt_p95": 540.452933,
+    "note": null
+  },
+  "summary": {
+    "critical": 1,
+    "recommended": 20,
+    "optional": 18,
+    "all_recommended": [
+      "armor-stands-tick",
+      "despawn-ranges-monster",
+      "entity-per-chunk-save-limit",
+      "grass-spread",
+      "optimize-explosions",
+      "treasure-maps-villager-trade",
+      "update-pathfinding-on-block-update"
+    ]
+  },
+  "findings": [
+    {
+      "id": "jvm-heap-over-limit",
+      "severity": "critical",
+      "category": "jvm",
+      "title": "The heap does not fit in the memory limit",
+      "what": "The heap may grow to 2.5 GB and the JVM needs about 800 MB (an estimate until the benchmark measures it) outside the heap, but the container has 3 GB.",
+      "why": "When the container runs out of memory it is killed without an error in the server log.",
+      "measured": "not measured",
+      "gameplay_impact": "none",
+      "gameplay_note": "Players will not notice.",
+      "change": "Lower -Xmx to 1792M. Keep the container or panel limit at 3 GB or more.",
+      "changes": [],
+      "restart": true,
+      "all_recommended": false,
+      "apply": null,
+      "manual_reason": "The start script is printed, never edited.",
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/java/#heap-vs-container"
+      ]
+    },
+    {
+      "id": "perf-close-to-limit",
+      "severity": "recommended",
+      "category": "performance",
+      "title": "Close to the 50 ms tick limit",
+      "what": "The server needs 49.1 ms per tick on average (from spark).",
+      "why": "A tick has 50 ms. Above that the server falls below 20 TPS and players see lag.",
+      "measured": "measured now",
+      "gameplay_impact": "none",
+      "gameplay_note": "Lag is what players notice.",
+      "change": "Look at the worst chunks and the critical and recommended findings first. Then run /spark profiler start, wait a few minutes, and /spark profiler stop for the exact cause.",
+      "changes": [],
+      "restart": false,
+      "all_recommended": false,
+      "apply": null,
+      "manual_reason": "This is a diagnosis, not a setting.",
+      "links": []
+    },
+    {
+      "id": "world-crowded-1",
+      "severity": "recommended",
+      "category": "world",
+      "title": "260 entities in one chunk of world",
+      "what": "Chunk 0, 0 in world has 260 entities, most of them armor_stand (260). Block coordinates 0 to 15, 0 to 15.",
+      "why": "Entities are the most common cause of lag: each one ticks, looks for paths, collides and is sent to players.",
+      "measured": "not measured",
+      "gameplay_impact": "medium",
+      "gameplay_note": "Removing animals or mobs changes what players built; talk to them first.",
+      "change": "Look at what is there (/tp @s 8 ~ 8) and shrink the farm or pen, or cap it with the spawn limits and collision settings in this report.",
+      "changes": [],
+      "restart": false,
+      "all_recommended": false,
+      "apply": null,
+      "manual_reason": "The plugin never removes entities.",
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/checklists/"
+      ]
+    },
+    {
+      "id": "world-hoppers-1",
+      "severity": "recommended",
+      "category": "world",
+      "title": "128 hoppers in one chunk of world",
+      "what": "Chunk 0, 0 in world has 128 hoppers. Block coordinates 0 to 15, 0 to 15.",
+      "why": "Hoppers check for items every tick. Hundreds in one place add up, more so with protection or logging plugins that watch them.",
+      "measured": "not measured",
+      "gameplay_impact": "medium",
+      "gameplay_note": "Rebuilding a sorting system is the players' call.",
+      "change": "Look at the build (/tp @s 8 ~ 8), and see the hopper settings and plugin advice in this report.",
+      "changes": [],
+      "restart": false,
+      "all_recommended": false,
+      "apply": null,
+      "manual_reason": "The plugin never changes blocks.",
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/paper-world-defaults-yml/"
+      ]
+    },
+    {
+      "id": "armor-stands-tick",
+      "severity": "recommended",
+      "category": "config",
+      "title": "armor-stands-tick: true to false",
+      "what": "entities.armor-stands.tick is true in config/paper-world-defaults.yml. 260 armor stands are loaded right now.",
+      "why": "Whether armor stands tick. Decorative stands do not need to; contraptions that push stands with pistons or water do. Guide advice: false if you have many decorative armor stands.",
+      "measured": "not measured yet (no benchmark covers this setting)",
+      "gameplay_impact": "low",
+      "gameplay_note": "Players are unlikely to notice.",
+      "change": "In config/paper-world-defaults.yml set entities.armor-stands.tick to false.",
+      "changes": [
+        {
+          "file": "config/paper-world-defaults.yml",
+          "path": "entities.armor-stands.tick",
+          "from": true,
+          "to": false
+        }
+      ],
+      "restart": true,
+      "all_recommended": true,
+      "apply": "/advisor apply armor-stands-tick",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/paper-world-defaults-yml/",
+        "https://docs.papermc.io/paper/reference/world-configuration/"
+      ]
+    },
+    {
+      "id": "despawn-ranges-monster",
+      "severity": "recommended",
+      "category": "config",
+      "title": "despawn-ranges-monster: set to soft 28, hard 96",
+      "what": "entities.spawning.despawn-ranges.monster is hard default, soft default in config/paper-world-defaults.yml.",
+      "why": "Monsters farther than the hard range from every player despawn at once; between soft and hard they despawn at random. default means the vanilla 128 and 32. Guide advice: soft 28, hard 96.",
+      "measured": "not measured yet (the guide's weekly benchmark will fill this in)",
+      "gameplay_impact": "low",
+      "gameplay_note": "Players are unlikely to notice.",
+      "change": "In config/paper-world-defaults.yml set entities.spawning.despawn-ranges.monster.soft to 28, entities.spawning.despawn-ranges.monster.hard to 96.",
+      "changes": [
+        {
+          "file": "config/paper-world-defaults.yml",
+          "path": "entities.spawning.despawn-ranges.monster.soft",
+          "from": "default",
+          "to": 28
+        },
+        {
+          "file": "config/paper-world-defaults.yml",
+          "path": "entities.spawning.despawn-ranges.monster.hard",
+          "from": "default",
+          "to": 96
+        }
+      ],
+      "restart": true,
+      "all_recommended": true,
+      "apply": "/advisor apply despawn-ranges-monster",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/paper-world-defaults-yml/",
+        "https://docs.papermc.io/paper/reference/world-configuration/",
+        "https://minecraft.wiki/w/Mob_spawning"
+      ]
+    },
+    {
+      "id": "entity-per-chunk-save-limit",
+      "severity": "recommended",
+      "category": "config",
+      "title": "entity-per-chunk-save-limit: set to arrow 16, ender_pearl 8, experience_orb 16, fireball 8, small_fireball 8, snowball 8",
+      "what": "chunks.entity-per-chunk-save-limit is arrow -1, ender_pearl -1, experience_orb -1, fireball -1, small_fireball -1, snowball -1 in config/paper-world-defaults.yml.",
+      "why": "Caps how many entities of a type a chunk saves. Prevents chunks that hold thousands of arrows or orbs and lag every time they load. Guide advice: arrow 16, experience_orb 16, the others 8.",
+      "measured": "not measured yet (no benchmark covers this setting)",
+      "gameplay_impact": "low",
+      "gameplay_note": "Players are unlikely to notice.",
+      "change": "In config/paper-world-defaults.yml set chunks.entity-per-chunk-save-limit.arrow to 16, chunks.entity-per-chunk-save-limit.ender_pearl to 8, chunks.entity-per-chunk-save-limit.experience_orb to 16, chunks.entity-per-chunk-save-limit.fireball to 8, chunks.entity-per-chunk-save-limit.small_fireball to 8, chunks.entity-per-chunk-save-limit.snowball to 8.",
+      "changes": [
+        {
+          "file": "config/paper-world-defaults.yml",
+          "path": "chunks.entity-per-chunk-save-limit.arrow",
+          "from": -1,
+          "to": 16
+        },
+        {
+          "file": "config/paper-world-defaults.yml",
+          "path": "chunks.entity-per-chunk-save-limit.ender_pearl",
+          "from": -1,
+          "to": 8
+        },
+        {
+          "file": "config/paper-world-defaults.yml",
+          "path": "chunks.entity-per-chunk-save-limit.experience_orb",
+          "from": -1,
+          "to": 16
+        },
+        {
+          "file": "config/paper-world-defaults.yml",
+          "path": "chunks.entity-per-chunk-save-limit.fireball",
+          "from": -1,
+          "to": 8
+        },
+        {
+          "file": "config/paper-world-defaults.yml",
+          "path": "chunks.entity-per-chunk-save-limit.small_fireball",
+          "from": -1,
+          "to": 8
+        },
+        {
+          "file": "config/paper-world-defaults.yml",
+          "path": "chunks.entity-per-chunk-save-limit.snowball",
+          "from": -1,
+          "to": 8
+        }
+      ],
+      "restart": true,
+      "all_recommended": true,
+      "apply": "/advisor apply entity-per-chunk-save-limit",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/paper-world-defaults-yml/",
+        "https://docs.papermc.io/paper/reference/world-configuration/"
+      ]
+    },
+    {
+      "id": "grass-spread",
+      "severity": "recommended",
+      "category": "config",
+      "title": "grass-spread: 1 to 4",
+      "what": "tick-rates.grass-spread is 1 in config/paper-world-defaults.yml.",
+      "why": "Ticks between grass and mycelium spread checks. Grass spreads a little slower with higher values. Guide advice: 2 to 4.",
+      "measured": "not measured yet (no benchmark covers this setting)",
+      "gameplay_impact": "low",
+      "gameplay_note": "Players are unlikely to notice.",
+      "change": "In config/paper-world-defaults.yml set tick-rates.grass-spread to 4.",
+      "changes": [
+        {
+          "file": "config/paper-world-defaults.yml",
+          "path": "tick-rates.grass-spread",
+          "from": 1,
+          "to": 4
+        }
+      ],
+      "restart": true,
+      "all_recommended": true,
+      "apply": "/advisor apply grass-spread",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/paper-world-defaults-yml/",
+        "https://docs.papermc.io/paper/reference/world-configuration/"
+      ]
+    },
+    {
+      "id": "optimize-explosions",
+      "severity": "recommended",
+      "category": "config",
+      "title": "optimize-explosions: false to true",
+      "what": "environment.optimize-explosions is false in config/paper-world-defaults.yml.",
+      "why": "Caches entity lookups during an explosion instead of recalculating them throughout. Helps TNT cannons, creeper farms and wither fights. Guide advice: true.",
+      "measured": "not measured yet (the guide's weekly benchmark will fill this in)",
+      "gameplay_impact": "none",
+      "gameplay_note": "Players will not notice.",
+      "change": "In config/paper-world-defaults.yml set environment.optimize-explosions to true.",
+      "changes": [
+        {
+          "file": "config/paper-world-defaults.yml",
+          "path": "environment.optimize-explosions",
+          "from": false,
+          "to": true
+        }
+      ],
+      "restart": true,
+      "all_recommended": true,
+      "apply": "/advisor apply optimize-explosions",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/paper-world-defaults-yml/",
+        "https://docs.papermc.io/paper/reference/world-configuration/"
+      ]
+    },
+    {
+      "id": "redstone-implementation",
+      "severity": "recommended",
+      "category": "config",
+      "title": "redstone-implementation: VANILLA to ALTERNATE_CURRENT",
+      "what": "misc.redstone-implementation is VANILLA in config/paper-world-defaults.yml. For a survival server with up to 30 players the guide suggests ALTERNATE_CURRENT.",
+      "why": "Algorithm for redstone dust power updates. The alternatives are much cheaper on big dust lines but update blocks in a different order, which can break timing sensitive builds. Guide advice: ALTERNATE_CURRENT, after testing your contraptions.",
+      "measured": "not measured yet (the guide's weekly benchmark will fill this in)",
+      "gameplay_impact": "medium",
+      "gameplay_note": "Players may notice. Test it on your server first.",
+      "change": "In config/paper-world-defaults.yml set misc.redstone-implementation to ALTERNATE_CURRENT.",
+      "changes": [
+        {
+          "file": "config/paper-world-defaults.yml",
+          "path": "misc.redstone-implementation",
+          "from": "VANILLA",
+          "to": "ALTERNATE_CURRENT"
+        }
+      ],
+      "restart": true,
+      "all_recommended": false,
+      "apply": "/advisor apply redstone-implementation",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/paper-world-defaults-yml/",
+        "https://docs.papermc.io/paper/reference/world-configuration/"
+      ]
+    },
+    {
+      "id": "simulation-distance",
+      "severity": "recommended",
+      "category": "config",
+      "title": "simulation-distance: 10 to 6",
+      "what": "simulation-distance is 10 in server.properties. The guide's range is 4.0 to 8.0, so this is outside it. For a survival server with up to 30 players the guide suggests 6.",
+      "why": "Radius in chunks where entities, crops, redstone and random ticks run. Farms outside it stop working while no player is near. Guide advice: 5 to 6.",
+      "measured": "not measured yet (the guide's weekly benchmark will fill this in)",
+      "gameplay_impact": "medium",
+      "gameplay_note": "Players may notice. Test it on your server first.",
+      "change": "In server.properties set simulation-distance to 6.",
+      "changes": [
+        {
+          "file": "server.properties",
+          "path": "simulation-distance",
+          "from": 10,
+          "to": 6
+        }
+      ],
+      "restart": true,
+      "all_recommended": false,
+      "apply": "/advisor apply simulation-distance",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/server-properties/",
+        "https://minecraft.wiki/w/Simulation_distance",
+        "https://docs.papermc.io/paper/reference/server-properties/"
+      ]
+    },
+    {
+      "id": "tick-inactive-villagers",
+      "severity": "recommended",
+      "category": "config",
+      "title": "tick-inactive-villagers: true to false",
+      "what": "world-settings.default.entity-activation-range.tick-inactive-villagers is true in spigot.yml. For a survival server with up to 30 players the guide suggests false.",
+      "why": "Whether villagers outside the activation range keep ticking normally. True keeps iron farms and breeders working when players are far. Guide advice: false, unless players rely on far away villager farms.",
+      "measured": "not measured yet (the guide's weekly benchmark will fill this in)",
+      "gameplay_impact": "medium",
+      "gameplay_note": "Players may notice. Test it on your server first.",
+      "change": "In spigot.yml set world-settings.default.entity-activation-range.tick-inactive-villagers to false.",
+      "changes": [
+        {
+          "file": "spigot.yml",
+          "path": "world-settings.default.entity-activation-range.tick-inactive-villagers",
+          "from": true,
+          "to": false
+        }
+      ],
+      "restart": true,
+      "all_recommended": false,
+      "apply": "/advisor apply tick-inactive-villagers",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/spigot-yml/",
+        "https://docs.papermc.io/paper/reference/spigot-configuration/"
+      ]
+    },
+    {
+      "id": "treasure-maps-villager-trade",
+      "severity": "recommended",
+      "category": "config",
+      "title": "treasure-maps-villager-trade: false to true",
+      "what": "environment.treasure-maps.find-already-discovered.villager-trade is false in config/paper-world-defaults.yml.",
+      "why": "When false, a cartographer trade searches the world for a structure nobody has found yet, which can load and generate many chunks on old worlds. Guide advice: true (and loot-tables: true).",
+      "measured": "not measured yet (no benchmark covers this setting)",
+      "gameplay_impact": "low",
+      "gameplay_note": "Players are unlikely to notice.",
+      "change": "In config/paper-world-defaults.yml set environment.treasure-maps.find-already-discovered.villager-trade to true.",
+      "changes": [
+        {
+          "file": "config/paper-world-defaults.yml",
+          "path": "environment.treasure-maps.find-already-discovered.villager-trade",
+          "from": false,
+          "to": true
+        }
+      ],
+      "restart": true,
+      "all_recommended": true,
+      "apply": "/advisor apply treasure-maps-villager-trade",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/paper-world-defaults-yml/",
+        "https://docs.papermc.io/paper/reference/world-configuration/"
+      ]
+    },
+    {
+      "id": "update-pathfinding-on-block-update",
+      "severity": "recommended",
+      "category": "config",
+      "title": "update-pathfinding-on-block-update: true to false",
+      "what": "misc.update-pathfinding-on-block-update is true in config/paper-world-defaults.yml.",
+      "why": "Recalculates mob paths when a nearby block changes. The PaperMC docs say turning it off can improve performance significantly with almost no noticeable effect on game mechanics. Guide advice: false; the PaperMC docs say the gameplay effect is barely noticeable.",
+      "measured": "not measured yet (no benchmark covers this setting)",
+      "gameplay_impact": "low",
+      "gameplay_note": "Players are unlikely to notice.",
+      "change": "In config/paper-world-defaults.yml set misc.update-pathfinding-on-block-update to false.",
+      "changes": [
+        {
+          "file": "config/paper-world-defaults.yml",
+          "path": "misc.update-pathfinding-on-block-update",
+          "from": true,
+          "to": false
+        }
+      ],
+      "restart": true,
+      "all_recommended": true,
+      "apply": "/advisor apply update-pathfinding-on-block-update",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/paper-world-defaults-yml/",
+        "https://docs.papermc.io/paper/reference/world-configuration/"
+      ]
+    },
+    {
+      "id": "plugin-chunky-continue-on-restart",
+      "severity": "recommended",
+      "category": "plugin",
+      "title": "Chunky: continue-on-restart false to true",
+      "what": "continue-on-restart is false in plugins/Chunky/config.yml.",
+      "why": "Resumes saved tasks after a restart, handy for long runs split over several nights.",
+      "measured": "not measured (plugin settings are not benchmarked)",
+      "gameplay_impact": "none",
+      "gameplay_note": "Players will not notice.",
+      "change": "Stop the server, set continue-on-restart to true in plugins/Chunky/config.yml, and start it again.",
+      "changes": [],
+      "restart": true,
+      "all_recommended": false,
+      "apply": null,
+      "manual_reason": "Plugin configs are not edited automatically: many plugins save their config on shutdown and would undo it.",
+      "links": [
+        "https://raw.githubusercontent.com/pop4959/Chunky/master/bukkit/src/main/resources/config.yml"
+      ]
+    },
+    {
+      "id": "plugin-chunky-update-interval",
+      "severity": "recommended",
+      "category": "plugin",
+      "title": "Chunky: update-interval 1 to 10",
+      "what": "update-interval is 1 in plugins/Chunky/config.yml.",
+      "why": "Prints progress every 10 seconds instead of every second, keeping the console readable.",
+      "measured": "not measured (plugin settings are not benchmarked)",
+      "gameplay_impact": "none",
+      "gameplay_note": "Players will not notice.",
+      "change": "Stop the server, set update-interval to 10 in plugins/Chunky/config.yml, and start it again.",
+      "changes": [],
+      "restart": true,
+      "all_recommended": false,
+      "apply": null,
+      "manual_reason": "Plugin configs are not edited automatically: many plugins save their config on shutdown and would undo it.",
+      "links": [
+        "https://raw.githubusercontent.com/pop4959/Chunky/master/bukkit/src/main/resources/config.yml"
+      ]
+    },
+    {
+      "id": "plugin-coreprotect-hopper-transactions",
+      "severity": "recommended",
+      "category": "plugin",
+      "title": "CoreProtect: hopper-transactions true to false",
+      "what": "hopper-transactions is true in plugins/CoreProtect/config.yml.",
+      "why": "Stops logging every hopper transfer, usually the largest source of rows on farm-heavy servers.",
+      "measured": "not measured (plugin settings are not benchmarked)",
+      "gameplay_impact": "low",
+      "gameplay_note": "Players are unlikely to notice.",
+      "change": "Stop the server, set hopper-transactions to false in plugins/CoreProtect/config.yml, and start it again.",
+      "changes": [],
+      "restart": true,
+      "all_recommended": false,
+      "apply": null,
+      "manual_reason": "Plugin configs are not edited automatically: many plugins save their config on shutdown and would undo it.",
+      "links": [
+        "https://raw.githubusercontent.com/PlayPro/CoreProtect/master/src/main/java/net/coreprotect/config/Config.java"
+      ]
+    },
+    {
+      "id": "plugin-coreprotect-leaf-decay",
+      "severity": "recommended",
+      "category": "plugin",
+      "title": "CoreProtect: leaf-decay true to false",
+      "what": "leaf-decay is true in plugins/CoreProtect/config.yml.",
+      "why": "Natural leaf decay creates many rows that are rarely needed for grief rollback.",
+      "measured": "not measured (plugin settings are not benchmarked)",
+      "gameplay_impact": "low",
+      "gameplay_note": "Players are unlikely to notice.",
+      "change": "Stop the server, set leaf-decay to false in plugins/CoreProtect/config.yml, and start it again.",
+      "changes": [],
+      "restart": true,
+      "all_recommended": false,
+      "apply": null,
+      "manual_reason": "Plugin configs are not edited automatically: many plugins save their config on shutdown and would undo it.",
+      "links": [
+        "https://raw.githubusercontent.com/PlayPro/CoreProtect/master/src/main/java/net/coreprotect/config/Config.java"
+      ]
+    },
+    {
+      "id": "plugin-coreprotect-water-flow",
+      "severity": "recommended",
+      "category": "plugin",
+      "title": "CoreProtect: water-flow true to false",
+      "what": "water-flow is true in plugins/CoreProtect/config.yml.",
+      "why": "Stops logging water spread; you lose clean rollback of things water washed away.",
+      "measured": "not measured (plugin settings are not benchmarked)",
+      "gameplay_impact": "low",
+      "gameplay_note": "Players are unlikely to notice.",
+      "change": "Stop the server, set water-flow to false in plugins/CoreProtect/config.yml, and start it again.",
+      "changes": [],
+      "restart": true,
+      "all_recommended": false,
+      "apply": null,
+      "manual_reason": "Plugin configs are not edited automatically: many plugins save their config on shutdown and would undo it.",
+      "links": [
+        "https://raw.githubusercontent.com/PlayPro/CoreProtect/master/src/main/java/net/coreprotect/config/Config.java"
+      ]
+    },
+    {
+      "id": "plugin-worldguard-event-handling-ignore-hopper-item-move-events",
+      "severity": "recommended",
+      "category": "plugin",
+      "title": "WorldGuard: event-handling.ignore-hopper-item-move-events false to true",
+      "what": "event-handling.ignore-hopper-item-move-events is false in plugins/WorldGuard/config.yml.",
+      "why": "Skips protection checks on hopper transfers for a small gain on hopper-heavy servers; the trade-off is that hoppers right next to a region border can pull items out of it.",
+      "measured": "not measured (plugin settings are not benchmarked)",
+      "gameplay_impact": "low",
+      "gameplay_note": "Players are unlikely to notice.",
+      "change": "Stop the server, set event-handling.ignore-hopper-item-move-events to true in plugins/WorldGuard/config.yml, and start it again.",
+      "changes": [],
+      "restart": true,
+      "all_recommended": false,
+      "apply": null,
+      "manual_reason": "Plugin configs are not edited automatically: many plugins save their config on shutdown and would undo it.",
+      "links": [
+        "https://worldguard.enginehub.org/en/latest/config/"
+      ]
+    },
+    {
+      "id": "plugin-worldguard-summary-on-start",
+      "severity": "recommended",
+      "category": "plugin",
+      "title": "WorldGuard: summary-on-start true to false",
+      "what": "summary-on-start is true in plugins/WorldGuard/config.yml.",
+      "why": "Only removes a noisy per-world summary at startup; the docs suggest disabling it when you have many worlds.",
+      "measured": "not measured (plugin settings are not benchmarked)",
+      "gameplay_impact": "none",
+      "gameplay_note": "Players will not notice.",
+      "change": "Stop the server, set summary-on-start to false in plugins/WorldGuard/config.yml, and start it again.",
+      "changes": [],
+      "restart": true,
+      "all_recommended": false,
+      "apply": null,
+      "manual_reason": "Plugin configs are not edited automatically: many plugins save their config on shutdown and would undo it.",
+      "links": [
+        "https://worldguard.enginehub.org/en/latest/config/"
+      ]
+    },
+    {
+      "id": "jvm-compact-headers",
+      "severity": "optional",
+      "category": "jvm",
+      "title": "Compact object headers are off",
+      "what": "Java 25 can shrink every object header to 8 bytes with -XX:+UseCompactObjectHeaders.",
+      "why": "Minecraft makes many small objects, so the heap holds the same data in less space. Paper's flags for 26.x include it.",
+      "measured": "not measured yet (the guide's JVM benchmark will fill this in)",
+      "gameplay_impact": "none",
+      "gameplay_note": "Players will not notice.",
+      "change": "Add -XX:+UseCompactObjectHeaders.",
+      "changes": [],
+      "restart": true,
+      "all_recommended": false,
+      "apply": null,
+      "manual_reason": "The start script is printed, never edited.",
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/java/"
+      ]
+    },
+    {
+      "id": "jvm-g1-untuned",
+      "severity": "optional",
+      "category": "jvm",
+      "title": "G1 with Java's default settings",
+      "what": "The server runs G1 without the G1 tuning Paper recommends (Aikar's flags).",
+      "why": "Aikar's flags give G1 a larger young generation for Minecraft's many short lived objects. PaperMC also says plain defaults are fine on a modern JVM; the guide benchmarks both.",
+      "measured": "not measured yet (the guide's JVM benchmark will fill this in)",
+      "gameplay_impact": "none",
+      "gameplay_note": "Players will not notice.",
+      "change": "If you want to try them, use the Aikar's flags line below.",
+      "changes": [],
+      "restart": true,
+      "all_recommended": false,
+      "apply": null,
+      "manual_reason": "The start script is printed, never edited.",
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/java/"
+      ]
+    },
+    {
+      "id": "activation-range-animals",
+      "severity": "optional",
+      "category": "config",
+      "title": "activation-range-animals: 32 to 16",
+      "what": "world-settings.default.entity-activation-range.animals is 32 in spigot.yml. The guide's range is 16.0 to 32.0, so this is inside it. For a survival server with up to 30 players the guide suggests 16.",
+      "why": "Animals farther than this many blocks from any player only tick now and then. Breeding and growing slow down outside the range. Guide advice: 16 to 24.",
+      "measured": "not measured yet (the guide's weekly benchmark will fill this in)",
+      "gameplay_impact": "medium",
+      "gameplay_note": "Players may notice. Test it on your server first.",
+      "change": "In spigot.yml set world-settings.default.entity-activation-range.animals to 16.",
+      "changes": [
+        {
+          "file": "spigot.yml",
+          "path": "world-settings.default.entity-activation-range.animals",
+          "from": 32,
+          "to": 16
+        }
+      ],
+      "restart": true,
+      "all_recommended": false,
+      "apply": "/advisor apply activation-range-animals",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/spigot-yml/",
+        "https://docs.papermc.io/paper/reference/spigot-configuration/"
+      ]
+    },
+    {
+      "id": "activation-range-misc",
+      "severity": "optional",
+      "category": "config",
+      "title": "activation-range-misc: 16 to 12",
+      "what": "world-settings.default.entity-activation-range.misc is 16 in spigot.yml. The guide's range is 8.0 to 16.0, so this is inside it.",
+      "why": "Activation range for miscellaneous entities. Guide advice: 8 to 12.",
+      "measured": "not measured yet (the guide's weekly benchmark will fill this in)",
+      "gameplay_impact": "low",
+      "gameplay_note": "Players are unlikely to notice.",
+      "change": "In spigot.yml set world-settings.default.entity-activation-range.misc to 12.",
+      "changes": [
+        {
+          "file": "spigot.yml",
+          "path": "world-settings.default.entity-activation-range.misc",
+          "from": 16,
+          "to": 12
+        }
+      ],
+      "restart": true,
+      "all_recommended": false,
+      "apply": "/advisor apply activation-range-misc",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/spigot-yml/",
+        "https://docs.papermc.io/paper/reference/spigot-configuration/"
+      ]
+    },
+    {
+      "id": "activation-range-monsters",
+      "severity": "optional",
+      "category": "config",
+      "title": "activation-range-monsters: 32 to 24",
+      "what": "world-settings.default.entity-activation-range.monsters is 32 in spigot.yml. The guide's range is 16.0 to 32.0, so this is inside it.",
+      "why": "Same as above for hostile mobs. Mob farms that rely on mobs walking far from the player get slower. Guide advice: 24.",
+      "measured": "not measured yet (the guide's weekly benchmark will fill this in)",
+      "gameplay_impact": "medium",
+      "gameplay_note": "Players may notice. Test it on your server first.",
+      "change": "In spigot.yml set world-settings.default.entity-activation-range.monsters to 24.",
+      "changes": [
+        {
+          "file": "spigot.yml",
+          "path": "world-settings.default.entity-activation-range.monsters",
+          "from": 32,
+          "to": 24
+        }
+      ],
+      "restart": true,
+      "all_recommended": false,
+      "apply": "/advisor apply activation-range-monsters",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/spigot-yml/",
+        "https://docs.papermc.io/paper/reference/spigot-configuration/"
+      ]
+    },
+    {
+      "id": "activation-range-villagers",
+      "severity": "optional",
+      "category": "config",
+      "title": "activation-range-villagers: 32 to 16",
+      "what": "world-settings.default.entity-activation-range.villagers is 32 in spigot.yml. The guide's range is 16.0 to 32.0, so this is inside it.",
+      "why": "Activation range for villagers, which have the most expensive AI in the game (job sites, beds, gossip, panic). Guide advice: 16 to 24.",
+      "measured": "not measured yet (the guide's weekly benchmark will fill this in)",
+      "gameplay_impact": "medium",
+      "gameplay_note": "Players may notice. Test it on your server first.",
+      "change": "In spigot.yml set world-settings.default.entity-activation-range.villagers to 16.",
+      "changes": [
+        {
+          "file": "spigot.yml",
+          "path": "world-settings.default.entity-activation-range.villagers",
+          "from": 32,
+          "to": 16
+        }
+      ],
+      "restart": true,
+      "all_recommended": false,
+      "apply": "/advisor apply activation-range-villagers",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/spigot-yml/",
+        "https://docs.papermc.io/paper/reference/spigot-configuration/"
+      ]
+    },
+    {
+      "id": "merge-radius-exp",
+      "severity": "optional",
+      "category": "config",
+      "title": "merge-radius-exp: -1.0 to 3.0",
+      "what": "world-settings.default.merge-radius.exp is -1.0 in spigot.yml. The guide's range is -1.0 to 6.0, so this is inside it.",
+      "why": "Experience orbs within this many blocks combine when they spawn. 0 or less turns this merging off. Guide advice: 3.",
+      "measured": "not measured yet (the guide's weekly benchmark will fill this in)",
+      "gameplay_impact": "low",
+      "gameplay_note": "Players are unlikely to notice.",
+      "change": "In spigot.yml set world-settings.default.merge-radius.exp to 3.0.",
+      "changes": [
+        {
+          "file": "spigot.yml",
+          "path": "world-settings.default.merge-radius.exp",
+          "from": -1.0,
+          "to": 3.0
+        }
+      ],
+      "restart": true,
+      "all_recommended": false,
+      "apply": "/advisor apply merge-radius-exp",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/spigot-yml/",
+        "https://docs.papermc.io/paper/reference/spigot-configuration/"
+      ]
+    },
+    {
+      "id": "merge-radius-item",
+      "severity": "optional",
+      "category": "config",
+      "title": "merge-radius-item: 0.5 to 2.5",
+      "what": "world-settings.default.merge-radius.item is 0.5 in spigot.yml. The guide's range is 0.5 to 4.0, so this is inside it. For a survival server with up to 30 players the guide suggests 2.5.",
+      "why": "Dropped items of the same kind within this many blocks merge into one stack entity. Fewer entities on the ground. Guide advice: 2.5.",
+      "measured": "not measured yet (the guide's weekly benchmark will fill this in)",
+      "gameplay_impact": "low",
+      "gameplay_note": "Players are unlikely to notice.",
+      "change": "In spigot.yml set world-settings.default.merge-radius.item to 2.5.",
+      "changes": [
+        {
+          "file": "spigot.yml",
+          "path": "world-settings.default.merge-radius.item",
+          "from": 0.5,
+          "to": 2.5
+        }
+      ],
+      "restart": true,
+      "all_recommended": false,
+      "apply": "/advisor apply merge-radius-item",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/spigot-yml/",
+        "https://docs.papermc.io/paper/reference/spigot-configuration/"
+      ]
+    },
+    {
+      "id": "mob-spawn-range",
+      "severity": "optional",
+      "category": "config",
+      "title": "mob-spawn-range: 8 to 6",
+      "what": "world-settings.default.mob-spawn-range is 8 in spigot.yml. The guide's range is 3.0 to 8.0, so this is inside it.",
+      "why": "Radius in chunks around players where mobs may spawn. Keep it no larger than the simulation distance so mobs do not spawn where they cannot tick. Guide advice: at or below your simulation distance.",
+      "measured": "not measured yet (no benchmark covers this setting)",
+      "gameplay_impact": "low",
+      "gameplay_note": "Players are unlikely to notice.",
+      "change": "In spigot.yml set world-settings.default.mob-spawn-range to 6.",
+      "changes": [
+        {
+          "file": "spigot.yml",
+          "path": "world-settings.default.mob-spawn-range",
+          "from": 8,
+          "to": 6
+        }
+      ],
+      "restart": true,
+      "all_recommended": false,
+      "apply": "/advisor apply mob-spawn-range",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/spigot-yml/",
+        "https://docs.papermc.io/paper/reference/spigot-configuration/"
+      ]
+    },
+    {
+      "id": "spawn-limits-ambient",
+      "severity": "optional",
+      "category": "config",
+      "title": "spawn-limits-ambient: 15 to 1",
+      "what": "spawn-limits.ambient is 15 in bukkit.yml. The guide's range is 1.0 to 15.0, so this is inside it.",
+      "why": "Mob cap for bats. They have no gameplay use but still tick and fly around in caves. Guide advice: 1 to 5 (bats).",
+      "measured": "not measured yet (the guide's weekly benchmark will fill this in)",
+      "gameplay_impact": "none",
+      "gameplay_note": "Players will not notice.",
+      "change": "In bukkit.yml set spawn-limits.ambient to 1.",
+      "changes": [
+        {
+          "file": "bukkit.yml",
+          "path": "spawn-limits.ambient",
+          "from": 15,
+          "to": 1
+        }
+      ],
+      "restart": true,
+      "all_recommended": false,
+      "apply": "/advisor apply spawn-limits-ambient",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/bukkit-yml/",
+        "https://docs.papermc.io/paper/reference/bukkit-configuration/",
+        "https://minecraft.wiki/w/Mob_spawning"
+      ]
+    },
+    {
+      "id": "spawn-limits-animals",
+      "severity": "optional",
+      "category": "config",
+      "title": "spawn-limits-animals: 10 to 8",
+      "what": "spawn-limits.animals is 10 in bukkit.yml. The guide's range is 5.0 to 10.0, so this is inside it.",
+      "why": "Mob cap for passive animals that spawn naturally. Guide advice: 8.",
+      "measured": "not measured yet (the guide's weekly benchmark will fill this in)",
+      "gameplay_impact": "low",
+      "gameplay_note": "Players are unlikely to notice.",
+      "change": "In bukkit.yml set spawn-limits.animals to 8.",
+      "changes": [
+        {
+          "file": "bukkit.yml",
+          "path": "spawn-limits.animals",
+          "from": 10,
+          "to": 8
+        }
+      ],
+      "restart": true,
+      "all_recommended": false,
+      "apply": "/advisor apply spawn-limits-animals",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/bukkit-yml/",
+        "https://docs.papermc.io/paper/reference/bukkit-configuration/",
+        "https://minecraft.wiki/w/Mob_spawning"
+      ]
+    },
+    {
+      "id": "spawn-limits-monsters",
+      "severity": "optional",
+      "category": "config",
+      "title": "spawn-limits-monsters: 70 to 50",
+      "what": "spawn-limits.monsters is 70 in bukkit.yml. The guide's range is 30.0 to 70.0, so this is inside it. For a survival server with up to 30 players the guide suggests 50.",
+      "why": "Mob cap for hostile mobs. Lower means fewer mobs to tick and path find, and fewer drops from mob farms. Guide advice: 50.",
+      "measured": "not measured yet (the guide's weekly benchmark will fill this in)",
+      "gameplay_impact": "medium",
+      "gameplay_note": "Players may notice. Test it on your server first.",
+      "change": "In bukkit.yml set spawn-limits.monsters to 50.",
+      "changes": [
+        {
+          "file": "bukkit.yml",
+          "path": "spawn-limits.monsters",
+          "from": 70,
+          "to": 50
+        }
+      ],
+      "restart": true,
+      "all_recommended": false,
+      "apply": "/advisor apply spawn-limits-monsters",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/bukkit-yml/",
+        "https://docs.papermc.io/paper/reference/bukkit-configuration/",
+        "https://minecraft.wiki/w/Mob_spawning"
+      ]
+    },
+    {
+      "id": "spawn-limits-water-ambient",
+      "severity": "optional",
+      "category": "config",
+      "title": "spawn-limits-water-ambient: 20 to 5",
+      "what": "spawn-limits.water-ambient is 20 in bukkit.yml. The guide's range is 3.0 to 20.0, so this is inside it.",
+      "why": "Mob cap for fish. Oceans fill up with fish that nobody looks at. Guide advice: 3 to 5 (fish).",
+      "measured": "not measured yet (the guide's weekly benchmark will fill this in)",
+      "gameplay_impact": "low",
+      "gameplay_note": "Players are unlikely to notice.",
+      "change": "In bukkit.yml set spawn-limits.water-ambient to 5.",
+      "changes": [
+        {
+          "file": "bukkit.yml",
+          "path": "spawn-limits.water-ambient",
+          "from": 20,
+          "to": 5
+        }
+      ],
+      "restart": true,
+      "all_recommended": false,
+      "apply": "/advisor apply spawn-limits-water-ambient",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/bukkit-yml/",
+        "https://docs.papermc.io/paper/reference/bukkit-configuration/",
+        "https://minecraft.wiki/w/Mob_spawning"
+      ]
+    },
+    {
+      "id": "ticks-per-monster-spawns",
+      "severity": "optional",
+      "category": "config",
+      "title": "ticks-per-monster-spawns: 1 to 5",
+      "what": "ticks-per.monster-spawns is 1 in bukkit.yml. The guide's range is 1.0 to 10.0, so this is inside it.",
+      "why": "How often (in ticks) the server tries to spawn hostile mobs. Higher numbers mean fewer spawn attempts per second. Guide advice: 2 to 10.",
+      "measured": "not measured yet (the guide's weekly benchmark will fill this in)",
+      "gameplay_impact": "medium",
+      "gameplay_note": "Players may notice. Test it on your server first.",
+      "change": "In bukkit.yml set ticks-per.monster-spawns to 5.",
+      "changes": [
+        {
+          "file": "bukkit.yml",
+          "path": "ticks-per.monster-spawns",
+          "from": 1,
+          "to": 5
+        }
+      ],
+      "restart": true,
+      "all_recommended": false,
+      "apply": "/advisor apply ticks-per-monster-spawns",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/bukkit-yml/",
+        "https://docs.papermc.io/paper/reference/bukkit-configuration/"
+      ]
+    },
+    {
+      "id": "tracking-range-animals",
+      "severity": "optional",
+      "category": "config",
+      "title": "tracking-range-animals: 96 to 64",
+      "what": "world-settings.default.entity-tracking-range.animals is 96 in spigot.yml. The guide's range is 48.0 to 96.0, so this is inside it.",
+      "why": "Distance at which animals are sent to players. Shorter ranges send fewer entity packets. Guide advice: 48 to 64.",
+      "measured": "not measured yet (the guide's weekly benchmark will fill this in)",
+      "gameplay_impact": "low",
+      "gameplay_note": "Players are unlikely to notice.",
+      "change": "In spigot.yml set world-settings.default.entity-tracking-range.animals to 64.",
+      "changes": [
+        {
+          "file": "spigot.yml",
+          "path": "world-settings.default.entity-tracking-range.animals",
+          "from": 96,
+          "to": 64
+        }
+      ],
+      "restart": true,
+      "all_recommended": false,
+      "apply": "/advisor apply tracking-range-animals",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/spigot-yml/",
+        "https://docs.papermc.io/paper/reference/spigot-configuration/"
+      ]
+    },
+    {
+      "id": "tracking-range-monsters",
+      "severity": "optional",
+      "category": "config",
+      "title": "tracking-range-monsters: 96 to 64",
+      "what": "world-settings.default.entity-tracking-range.monsters is 96 in spigot.yml. The guide's range is 48.0 to 96.0, so this is inside it.",
+      "why": "Distance at which hostile mobs are sent to players. Guide advice: 48 to 64.",
+      "measured": "not measured yet (the guide's weekly benchmark will fill this in)",
+      "gameplay_impact": "low",
+      "gameplay_note": "Players are unlikely to notice.",
+      "change": "In spigot.yml set world-settings.default.entity-tracking-range.monsters to 64.",
+      "changes": [
+        {
+          "file": "spigot.yml",
+          "path": "world-settings.default.entity-tracking-range.monsters",
+          "from": 96,
+          "to": 64
+        }
+      ],
+      "restart": true,
+      "all_recommended": false,
+      "apply": "/advisor apply tracking-range-monsters",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/spigot-yml/",
+        "https://docs.papermc.io/paper/reference/spigot-configuration/"
+      ]
+    },
+    {
+      "id": "view-distance",
+      "severity": "optional",
+      "category": "config",
+      "title": "view-distance: 10 to 8",
+      "what": "view-distance is 10 in server.properties. The guide's range is 6.0 to 10.0, so this is inside it. For a survival server with up to 30 players the guide suggests 8.",
+      "why": "How many chunks around each player the server loads and sends. Cost grows with the square of the radius, mostly in chunk loading, generation and network. Guide advice: 8 (6 on small hosts).",
+      "measured": "not measured yet (the guide's weekly benchmark will fill this in)",
+      "gameplay_impact": "medium",
+      "gameplay_note": "Players may notice. Test it on your server first.",
+      "change": "In server.properties set view-distance to 8.",
+      "changes": [
+        {
+          "file": "server.properties",
+          "path": "view-distance",
+          "from": 10,
+          "to": 8
+        }
+      ],
+      "restart": true,
+      "all_recommended": false,
+      "apply": "/advisor apply view-distance",
+      "manual_reason": null,
+      "links": [
+        "https://claniel.github.io/minecraft-server-optimization/config/server-properties/",
+        "https://minecraft.wiki/w/Server.properties",
+        "https://docs.papermc.io/paper/reference/server-properties/"
+      ]
+    },
+    {
+      "id": "plugin-worldguard-use-player-move-event",
+      "severity": "optional",
+      "category": "plugin",
+      "title": "WorldGuard: use-player-move-event true to false",
+      "what": "use-player-move-event is true in plugins/WorldGuard/config.yml.",
+      "why": "Turn it off only if you use none of the movement-based flags (greeting, farewell, heal, feed and similar), since they stop working without it.",
+      "measured": "not measured (plugin settings are not benchmarked)",
+      "gameplay_impact": "high",
+      "gameplay_note": "Changes how the game plays. Only change it on purpose.",
+      "change": "Stop the server, set use-player-move-event to false in plugins/WorldGuard/config.yml, and start it again.",
+      "changes": [],
+      "restart": true,
+      "all_recommended": false,
+      "apply": null,
+      "manual_reason": "Plugin configs are not edited automatically: many plugins save their config on shutdown and would undo it.",
+      "links": [
+        "https://worldguard.enginehub.org/en/latest/config/"
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "id": "view-distance",
+      "file": "server.properties",
+      "path": "view-distance",
+      "status": "differs",
+      "current": 10,
+      "suggested": 8,
+      "gameplay_impact": "medium",
+      "world_overrides": []
+    },
+    {
+      "id": "simulation-distance",
+      "file": "server.properties",
+      "path": "simulation-distance",
+      "status": "differs",
+      "current": 10,
+      "suggested": 6,
+      "gameplay_impact": "medium",
+      "world_overrides": []
+    },
+    {
+      "id": "entity-broadcast-range-percentage",
+      "file": "server.properties",
+      "path": "entity-broadcast-range-percentage",
+      "status": "ok",
+      "current": 100,
+      "suggested": 100,
+      "gameplay_impact": "low",
+      "world_overrides": []
+    },
+    {
+      "id": "network-compression-threshold",
+      "file": "server.properties",
+      "path": "network-compression-threshold",
+      "status": "ok",
+      "current": 256,
+      "suggested": 256,
+      "gameplay_impact": "none",
+      "world_overrides": []
+    },
+    {
+      "id": "sync-chunk-writes",
+      "file": "server.properties",
+      "path": "sync-chunk-writes",
+      "status": "ok",
+      "current": true,
+      "suggested": true,
+      "gameplay_impact": "none",
+      "world_overrides": []
+    },
+    {
+      "id": "spawn-limits-monsters",
+      "file": "bukkit.yml",
+      "path": "spawn-limits.monsters",
+      "status": "differs",
+      "current": 70,
+      "suggested": 50,
+      "gameplay_impact": "medium",
+      "world_overrides": []
+    },
+    {
+      "id": "spawn-limits-animals",
+      "file": "bukkit.yml",
+      "path": "spawn-limits.animals",
+      "status": "differs",
+      "current": 10,
+      "suggested": 8,
+      "gameplay_impact": "low",
+      "world_overrides": []
+    },
+    {
+      "id": "spawn-limits-ambient",
+      "file": "bukkit.yml",
+      "path": "spawn-limits.ambient",
+      "status": "differs",
+      "current": 15,
+      "suggested": 1,
+      "gameplay_impact": "none",
+      "world_overrides": []
+    },
+    {
+      "id": "spawn-limits-water-ambient",
+      "file": "bukkit.yml",
+      "path": "spawn-limits.water-ambient",
+      "status": "differs",
+      "current": 20,
+      "suggested": 5,
+      "gameplay_impact": "low",
+      "world_overrides": []
+    },
+    {
+      "id": "ticks-per-monster-spawns",
+      "file": "bukkit.yml",
+      "path": "ticks-per.monster-spawns",
+      "status": "differs",
+      "current": 1,
+      "suggested": 5,
+      "gameplay_impact": "medium",
+      "world_overrides": []
+    },
+    {
+      "id": "chunk-gc-period",
+      "file": "bukkit.yml",
+      "path": "chunk-gc.period-in-ticks",
+      "status": "ok",
+      "current": 600,
+      "suggested": 600,
+      "gameplay_impact": "none",
+      "world_overrides": []
+    },
+    {
+      "id": "connection-throttle",
+      "file": "bukkit.yml",
+      "path": "settings.connection-throttle",
+      "status": "ok",
+      "current": 4000,
+      "suggested": 4000,
+      "gameplay_impact": "none",
+      "world_overrides": []
+    },
+    {
+      "id": "activation-range-animals",
+      "file": "spigot.yml",
+      "path": "world-settings.default.entity-activation-range.animals",
+      "status": "differs",
+      "current": 32,
+      "suggested": 16,
+      "gameplay_impact": "medium",
+      "world_overrides": []
+    },
+    {
+      "id": "activation-range-monsters",
+      "file": "spigot.yml",
+      "path": "world-settings.default.entity-activation-range.monsters",
+      "status": "differs",
+      "current": 32,
+      "suggested": 24,
+      "gameplay_impact": "medium",
+      "world_overrides": []
+    },
+    {
+      "id": "activation-range-villagers",
+      "file": "spigot.yml",
+      "path": "world-settings.default.entity-activation-range.villagers",
+      "status": "differs",
+      "current": 32,
+      "suggested": 16,
+      "gameplay_impact": "medium",
+      "world_overrides": []
+    },
+    {
+      "id": "activation-range-misc",
+      "file": "spigot.yml",
+      "path": "world-settings.default.entity-activation-range.misc",
+      "status": "differs",
+      "current": 16,
+      "suggested": 12,
+      "gameplay_impact": "low",
+      "world_overrides": []
+    },
+    {
+      "id": "tick-inactive-villagers",
+      "file": "spigot.yml",
+      "path": "world-settings.default.entity-activation-range.tick-inactive-villagers",
+      "status": "differs",
+      "current": true,
+      "suggested": false,
+      "gameplay_impact": "medium",
+      "world_overrides": []
+    },
+    {
+      "id": "tracking-range-players",
+      "file": "spigot.yml",
+      "path": "world-settings.default.entity-tracking-range.players",
+      "status": "ok",
+      "current": 128,
+      "suggested": 128,
+      "gameplay_impact": "low",
+      "world_overrides": []
+    },
+    {
+      "id": "tracking-range-animals",
+      "file": "spigot.yml",
+      "path": "world-settings.default.entity-tracking-range.animals",
+      "status": "differs",
+      "current": 96,
+      "suggested": 64,
+      "gameplay_impact": "low",
+      "world_overrides": []
+    },
+    {
+      "id": "tracking-range-monsters",
+      "file": "spigot.yml",
+      "path": "world-settings.default.entity-tracking-range.monsters",
+      "status": "differs",
+      "current": 96,
+      "suggested": 64,
+      "gameplay_impact": "low",
+      "world_overrides": []
+    },
+    {
+      "id": "merge-radius-item",
+      "file": "spigot.yml",
+      "path": "world-settings.default.merge-radius.item",
+      "status": "differs",
+      "current": 0.5,
+      "suggested": 2.5,
+      "gameplay_impact": "low",
+      "world_overrides": []
+    },
+    {
+      "id": "merge-radius-exp",
+      "file": "spigot.yml",
+      "path": "world-settings.default.merge-radius.exp",
+      "status": "differs",
+      "current": -1.0,
+      "suggested": 3.0,
+      "gameplay_impact": "low",
+      "world_overrides": []
+    },
+    {
+      "id": "mob-spawn-range",
+      "file": "spigot.yml",
+      "path": "world-settings.default.mob-spawn-range",
+      "status": "differs",
+      "current": 8,
+      "suggested": 6,
+      "gameplay_impact": "low",
+      "world_overrides": []
+    },
+    {
+      "id": "hopper-transfer",
+      "file": "spigot.yml",
+      "path": "world-settings.default.ticks-per.hopper-transfer",
+      "status": "ok",
+      "current": 8,
+      "suggested": 8,
+      "gameplay_impact": "high",
+      "world_overrides": []
+    },
+    {
+      "id": "hopper-check",
+      "file": "spigot.yml",
+      "path": "world-settings.default.ticks-per.hopper-check",
+      "status": "ok",
+      "current": 1,
+      "suggested": 1,
+      "gameplay_impact": "medium",
+      "world_overrides": []
+    },
+    {
+      "id": "nerf-spawner-mobs",
+      "file": "spigot.yml",
+      "path": "world-settings.default.nerf-spawner-mobs",
+      "status": "ok",
+      "current": false,
+      "suggested": false,
+      "gameplay_impact": "high",
+      "world_overrides": []
+    },
+    {
+      "id": "chunk-send-rate",
+      "file": "config/paper-global.yml",
+      "path": "chunk-loading-basic.player-max-chunk-send-rate",
+      "status": "ok",
+      "current": 75.0,
+      "suggested": 75.0,
+      "gameplay_impact": "low",
+      "world_overrides": []
+    },
+    {
+      "id": "chunk-generate-rate",
+      "file": "config/paper-global.yml",
+      "path": "chunk-loading-basic.player-max-chunk-generate-rate",
+      "status": "ok",
+      "current": -1.0,
+      "suggested": -1.0,
+      "gameplay_impact": "medium",
+      "world_overrides": []
+    },
+    {
+      "id": "chunk-system-worker-threads",
+      "file": "config/paper-global.yml",
+      "path": "chunk-system.worker-threads",
+      "status": "ok",
+      "current": -1,
+      "suggested": -1,
+      "gameplay_impact": "none",
+      "world_overrides": []
+    },
+    {
+      "id": "max-entity-collisions",
+      "file": "config/paper-world-defaults.yml",
+      "path": "collisions.max-entity-collisions",
+      "status": "ok",
+      "current": 8,
+      "suggested": 8,
+      "gameplay_impact": "low",
+      "world_overrides": []
+    },
+    {
+      "id": "despawn-ranges-monster",
+      "file": "config/paper-world-defaults.yml",
+      "path": "entities.spawning.despawn-ranges.monster",
+      "status": "differs",
+      "current": {
+        "hard": "default",
+        "soft": "default"
+      },
+      "suggested": {
+        "soft": 28,
+        "hard": 96
+      },
+      "gameplay_impact": "low",
+      "world_overrides": []
+    },
+    {
+      "id": "redstone-implementation",
+      "file": "config/paper-world-defaults.yml",
+      "path": "misc.redstone-implementation",
+      "status": "differs",
+      "current": "VANILLA",
+      "suggested": "ALTERNATE_CURRENT",
+      "gameplay_impact": "medium",
+      "world_overrides": []
+    },
+    {
+      "id": "optimize-explosions",
+      "file": "config/paper-world-defaults.yml",
+      "path": "environment.optimize-explosions",
+      "status": "differs",
+      "current": false,
+      "suggested": true,
+      "gameplay_impact": "none",
+      "world_overrides": []
+    },
+    {
+      "id": "hopper-disable-move-event",
+      "file": "config/paper-world-defaults.yml",
+      "path": "hopper.disable-move-event",
+      "status": "ok",
+      "current": false,
+      "suggested": false,
+      "gameplay_impact": "none",
+      "world_overrides": []
+    },
+    {
+      "id": "hopper-ignore-occluding-blocks",
+      "file": "config/paper-world-defaults.yml",
+      "path": "hopper.ignore-occluding-blocks",
+      "status": "ok",
+      "current": false,
+      "suggested": false,
+      "gameplay_impact": "low",
+      "world_overrides": []
+    },
+    {
+      "id": "entity-per-chunk-save-limit",
+      "file": "config/paper-world-defaults.yml",
+      "path": "chunks.entity-per-chunk-save-limit",
+      "status": "differs",
+      "current": {
+        "arrow": -1,
+        "ender_pearl": -1,
+        "experience_orb": -1,
+        "fireball": -1,
+        "small_fireball": -1,
+        "snowball": -1
+      },
+      "suggested": {
+        "arrow": 16,
+        "ender_pearl": 8,
+        "experience_orb": 16,
+        "fireball": 8,
+        "small_fireball": 8,
+        "snowball": 8
+      },
+      "gameplay_impact": "low",
+      "world_overrides": []
+    },
+    {
+      "id": "treasure-maps-villager-trade",
+      "file": "config/paper-world-defaults.yml",
+      "path": "environment.treasure-maps.find-already-discovered.villager-trade",
+      "status": "differs",
+      "current": false,
+      "suggested": true,
+      "gameplay_impact": "low",
+      "world_overrides": []
+    },
+    {
+      "id": "armor-stands-tick",
+      "file": "config/paper-world-defaults.yml",
+      "path": "entities.armor-stands.tick",
+      "status": "differs",
+      "current": true,
+      "suggested": false,
+      "gameplay_impact": "low",
+      "world_overrides": []
+    },
+    {
+      "id": "update-pathfinding-on-block-update",
+      "file": "config/paper-world-defaults.yml",
+      "path": "misc.update-pathfinding-on-block-update",
+      "status": "differs",
+      "current": true,
+      "suggested": false,
+      "gameplay_impact": "low",
+      "world_overrides": []
+    },
+    {
+      "id": "grass-spread",
+      "file": "config/paper-world-defaults.yml",
+      "path": "tick-rates.grass-spread",
+      "status": "differs",
+      "current": 1,
+      "suggested": 4,
+      "gameplay_impact": "low",
+      "world_overrides": []
+    }
+  ],
+  "plugins": {
+    "matched": [
+      {
+        "name": "Chunky",
+        "version": "1.5.123",
+        "profile": "chunky",
+        "status": "maintained",
+        "folia_support": true,
+        "settings": [
+          {
+            "file": "config.yml",
+            "path": "update-interval",
+            "state": "differs",
+            "current": 1,
+            "suggested": 10,
+            "gameplay_impact": "none"
+          },
+          {
+            "file": "config.yml",
+            "path": "continue-on-restart",
+            "state": "differs",
+            "current": false,
+            "suggested": true,
+            "gameplay_impact": "none"
+          }
+        ],
+        "lag_sources": [
+          "Pregeneration rapidly loads, generates and unloads chunks, so heavy CPU and memory use during a run is expected.",
+          "Slowdowns, crashes and deadlocks while pregenerating are often caused by other plugins, mods or data packs, such as a map plugin rendering at the same time.",
+          "Letting generated chunks tick (chunky.tickingLoadDuration) can slow the server to a crawl or crash it."
+        ],
+        "tips": [
+          "Pregenerate before players join; it is usually faster and has no gameplay impact.",
+          "Start with a smaller radius such as 5000 and grow it later, because world size and generation time rise quickly with radius.",
+          "Give the server at least 4 GB of RAM and use Aikar's flags, since pregeneration churns through memory.",
+          "On Paper, raise the world generation worker threads while pregenerating (-DPaper.WorkerThreadCount=X or worker-threads in paper-global.yml), then set it back when done.",
+          "Leave chunky.maxWorkingCount at 50 unless you know why; raising it can make generation unstable or crash the server.",
+          "For clean map edges, pregenerate a bit past the world border (border radius plus view distance in blocks)."
+        ],
+        "docs": "https://github.com/pop4959/Chunky/wiki"
+      },
+      {
+        "name": "CoreProtect",
+        "version": "25.0",
+        "profile": "coreprotect",
+        "status": "maintained",
+        "folia_support": true,
+        "settings": [
+          {
+            "file": "config.yml",
+            "path": "hopper-transactions",
+            "state": "differs",
+            "current": true,
+            "suggested": false,
+            "gameplay_impact": "low"
+          },
+          {
+            "file": "config.yml",
+            "path": "water-flow",
+            "state": "differs",
+            "current": true,
+            "suggested": false,
+            "gameplay_impact": "low"
+          },
+          {
+            "file": "config.yml",
+            "path": "leaf-decay",
+            "state": "differs",
+            "current": true,
+            "suggested": false,
+            "gameplay_impact": "low"
+          },
+          {
+            "file": "config.yml",
+            "path": "auto-purge",
+            "state": "not found",
+            "current": null,
+            "suggested": "180d",
+            "gameplay_impact": "low"
+          },
+          {
+            "file": "config.yml",
+            "path": "database-type",
+            "state": "info",
+            "current": "duckdb",
+            "suggested": null,
+            "gameplay_impact": "none"
+          }
+        ],
+        "lag_sources": [
+          "Logged actions are queued and written to the database in batches by a consumer, so heavy logging means more writes and a faster-growing database.",
+          "Hopper logging records every item a hopper moves, which on busy hopper chains is a constant stream of rows.",
+          "Data is kept until you purge it (automatic purging is off by default), so the database grows forever on an active server."
+        ],
+        "tips": [
+          "For worlds that don't need history (a resource or event world), copy config.yml to <world>.yml and turn logging off there.",
+          "blacklist.txt can skip logging for chosen users, blocks or entities, for example #tnt or a farm mob.",
+          "Run /co purge t:30d (or another age) to drop old data; #optimize also reclaims space on MySQL but can make the purge much slower.",
+          "DuckDB's memory limit (duckdb-memory-limit, 512MB by default) covers only its buffer manager and lives outside the Java heap, so leave RAM headroom beyond -Xmx.",
+          "Since 25.0, new installs use DuckDB; upgraded installs stay on SQLite or MySQL unless you change database-type yourself."
+        ],
+        "docs": "https://docs.coreprotect.net/"
+      },
+      {
+        "name": "LuckPerms",
+        "version": "5.5.95",
+        "profile": "luckperms",
+        "status": "maintained",
+        "folia_support": true,
+        "settings": [],
+        "lag_sources": [],
+        "tips": [
+          "LuckPerms has no performance tuning knobs worth changing; the options that matter are storage and syncing.",
+          "The default H2 file database is fine for one server; for a network, use MariaDB (the config prefers it over MySQL) together with a messaging service.",
+          "When a messaging service is set up, keep sync-minutes at -1 so LuckPerms does not poll the database.",
+          "On remote storage without a messaging service, the config suggests a sync-minutes value around 3."
+        ],
+        "docs": "https://luckperms.net/wiki"
+      },
+      {
+        "name": "WorldGuard",
+        "version": "7.0.22+2435-44efcc1",
+        "profile": "worldguard",
+        "status": "maintained",
+        "folia_support": true,
+        "settings": [
+          {
+            "file": "config.yml",
+            "path": "regions.high-frequency-flags",
+            "state": "ok",
+            "current": false,
+            "suggested": false,
+            "gameplay_impact": "none"
+          },
+          {
+            "file": "config.yml",
+            "path": "event-handling.ignore-hopper-item-move-events",
+            "state": "differs",
+            "current": false,
+            "suggested": true,
+            "gameplay_impact": "low"
+          },
+          {
+            "file": "config.yml",
+            "path": "use-player-move-event",
+            "state": "differs",
+            "current": true,
+            "suggested": false,
+            "gameplay_impact": "high"
+          },
+          {
+            "file": "config.yml",
+            "path": "summary-on-start",
+            "state": "differs",
+            "current": true,
+            "suggested": false,
+            "gameplay_impact": "none"
+          }
+        ],
+        "lag_sources": [
+          "Region flags that depend on movement (greeting, farewell, heal, feed and a few others) make WorldGuard follow every player move, which costs a little CPU per moving player.",
+          "With regions.high-frequency-flags on, WorldGuard runs region checks for very frequent events like fire spread and liquid flow, which the docs say can hurt with many players and many regions.",
+          "By default every hopper item transfer goes through region protection, which adds up on hopper-heavy servers.",
+          "Region storage in MySQL is deprecated and the docs say it has major issues."
+        ],
+        "tips": [
+          "Keep regions in the default YAML storage; WorldGuard's own docs advise never using SQL for regions and say SQL support will be removed.",
+          "WorldGuard depends on the Bukkit version of WorldEdit, so a WorldEdit-compatible plugin must be installed alongside it.",
+          "FastAsyncWorldEdit can take WorldEdit's place, because its plugin.yml declares that it provides WorldEdit.",
+          "FAWE is a WorldEdit fork that its authors describe as much faster and lighter on memory, and other plugins that use the WorldEdit API benefit from it too.",
+          "Plain WorldEdit ships with no cap on blocks changed per edit (limits.max-blocks-changed.default is -1), so consider setting a limit for non-admin players."
+        ],
+        "docs": "https://worldguard.enginehub.org/en/latest/"
+      }
+    ],
+    "unmatched": [
+      "WorldEdit"
+    ]
+  },
+  "worlds": [
+    {
+      "name": "world",
+      "environment": "normal",
+      "collected": true,
+      "note": null,
+      "players": 0,
+      "loaded_chunks": 36,
+      "entities": 266,
+      "entities_by_type": {
+        "armor_stand": 260,
+        "cow": 4,
+        "fox": 2
+      },
+      "block_entities": 130,
+      "block_entities_by_type": {
+        "hopper": 128,
+        "chest": 1,
+        "spawner": 1
+      },
+      "view_distance": 10,
+      "simulation_distance": 10,
+      "size_bytes": 231379,
+      "worst_chunks": [
+        {
+          "x": 0,
+          "z": 0,
+          "entities": 260,
+          "block_entities": 128,
+          "hoppers": 128,
+          "top_entity": "armor_stand",
+          "top_entity_count": 260
+        },
+        {
+          "x": 0,
+          "z": 2,
+          "entities": 4,
+          "block_entities": 0,
+          "hoppers": 0,
+          "top_entity": "cow",
+          "top_entity_count": 4
+        },
+        {
+          "x": -2,
+          "z": 1,
+          "entities": 2,
+          "block_entities": 0,
+          "hoppers": 0,
+          "top_entity": "fox",
+          "top_entity_count": 2
+        },
+        {
+          "x": 1,
+          "z": 0,
+          "entities": 0,
+          "block_entities": 2,
+          "hoppers": 0,
+          "top_entity": "none",
+          "top_entity_count": 0
+        }
+      ]
+    },
+    {
+      "name": "world_nether",
+      "environment": "nether",
+      "collected": true,
+      "note": null,
+      "players": 0,
+      "loaded_chunks": 0,
+      "entities": 0,
+      "entities_by_type": {},
+      "block_entities": 0,
+      "block_entities_by_type": {},
+      "view_distance": 10,
+      "simulation_distance": 10,
+      "size_bytes": 2477456,
+      "worst_chunks": []
+    },
+    {
+      "name": "world_the_end",
+      "environment": "the_end",
+      "collected": true,
+      "note": null,
+      "players": 0,
+      "loaded_chunks": 0,
+      "entities": 0,
+      "entities_by_type": {},
+      "block_entities": 0,
+      "block_entities_by_type": {},
+      "view_distance": 10,
+      "simulation_distance": 10,
+      "size_bytes": 2186792,
+      "worst_chunks": []
+    }
+  ],
+  "start_scripts": [
+    {
+      "style": "aikar",
+      "title": "Aikar's flags (what Paper recommends)",
+      "heap_mb": 1792,
+      "overhead_mb": 800,
+      "overhead_measured": false,
+      "reserve_mb": 256,
+      "memory_mb": 3072,
+      "line": "java -Xms1792M -Xmx1792M -XX:+UseG1GC -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -XX:+UseCompactObjectHeaders -jar server.jar --nogui",
+      "sh": "#!/bin/sh\n# Start script for a Minecraft server. Heap 1792M.\ncd \"$(dirname \"$0\")\"\nexec java \\\n  -Xms1792M -Xmx1792M -XX:+UseG1GC \\\n  -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch \\\n  -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M \\\n  -XX:G1ReservePercent=20 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 \\\n  -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 \\\n  -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -XX:+UseCompactObjectHeaders \\\n  -jar server.jar --nogui\n",
+      "bat": "@echo off\r\nrem Start script for a Minecraft server. Heap 1792M.\r\njava ^\r\n  -Xms1792M -Xmx1792M -XX:+UseG1GC ^\r\n  -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch ^\r\n  -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M ^\r\n  -XX:G1ReservePercent=20 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 ^\r\n  -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 ^\r\n  -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -XX:+UseCompactObjectHeaders ^\r\n  -jar server.jar --nogui\r\npause\r\n",
+      "notes": []
+    },
+    {
+      "style": "defaults",
+      "title": "Java defaults (what PaperMC says to try first on a modern JVM)",
+      "heap_mb": 1792,
+      "overhead_mb": 800,
+      "overhead_measured": false,
+      "reserve_mb": 256,
+      "memory_mb": 3072,
+      "line": "java -Xms1792M -Xmx1792M -jar server.jar --nogui",
+      "sh": "#!/bin/sh\n# Start script for a Minecraft server. Heap 1792M.\ncd \"$(dirname \"$0\")\"\nexec java \\\n  -Xms1792M -Xmx1792M \\\n  -jar server.jar --nogui\n",
+      "bat": "@echo off\r\nrem Start script for a Minecraft server. Heap 1792M.\r\njava ^\r\n  -Xms1792M -Xmx1792M ^\r\n  -jar server.jar --nogui\r\npause\r\n",
+      "notes": []
+    },
+    {
+      "style": "zgc",
+      "title": "Generational ZGC (low pauses, needs spare cores)",
+      "heap_mb": 1792,
+      "overhead_mb": 800,
+      "overhead_measured": false,
+      "reserve_mb": 256,
+      "memory_mb": 3072,
+      "line": "java -Xms1792M -Xmx1792M -XX:+UseZGC -XX:+AlwaysPreTouch -XX:+UseCompactObjectHeaders -jar server.jar --nogui",
+      "sh": "#!/bin/sh\n# Start script for a Minecraft server. Heap 1792M.\ncd \"$(dirname \"$0\")\"\nexec java \\\n  -Xms1792M -Xmx1792M -XX:+UseZGC \\\n  -XX:+AlwaysPreTouch -XX:+UseCompactObjectHeaders \\\n  -jar server.jar --nogui\n",
+      "bat": "@echo off\r\nrem Start script for a Minecraft server. Heap 1792M.\r\njava ^\r\n  -Xms1792M -Xmx1792M -XX:+UseZGC ^\r\n  -XX:+AlwaysPreTouch -XX:+UseCompactObjectHeaders ^\r\n  -jar server.jar --nogui\r\npause\r\n",
+      "notes": [
+        "ZGC uses extra threads. With fewer than 4 cores it competes with the server for CPU; G1 is usually the better choice here."
+      ]
+    }
+  ],
+  "notes": []
+}

@@ -18,7 +18,12 @@
   .chip { font: 600 18px "DejaVu Sans Mono", monospace; padding: 6px 12px; border-radius: 8px; border: 1px solid #263243;
           background: #141b24; color: #e6edf3; }
   .right { display: flex; align-items: center; }
-  .right img { width: 100%; border-radius: 14px; border: 1px solid #263243; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+  .term { width: 100%; background: #101418; border: 1px solid #263243; border-radius: 14px; overflow: hidden;
+          box-shadow: 0 30px 80px rgba(0,0,0,.5); font: 19px/1.55 "DejaVu Sans Mono", monospace; }
+  .term .top { height: 34px; background: #171d23; display: flex; gap: 8px; align-items: center; padding: 0 14px; }
+  .term .top i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .term pre { margin: 0; padding: 16px 20px 20px; font: inherit; color: #e6edf3; white-space: pre; }
+  .c { color: #ff7b72; } .r { color: #f2cc60; } .g { color: #7ee787; } .a { color: #79c0ff; }
 </style>
 </head>
 <body>
@@ -28,6 +33,17 @@
   <p>Scans configs, JVM flags, plugins and worlds. Applies the safe lag fixes with a preview, a backup and rollback.</p>
   <div class="chips"><span class="chip">Paper</span><span class="chip">Purpur</span><span class="chip">Folia</span><span class="chip">Spigot</span></div>
 </div>
-<div class="right"><img src="../docs/demo.svg" alt=""></div>
+<div class="right"><div class="term"><div class="top"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+<pre><span class="g">&gt; advisor scan</span>
+Server scan Paper 26.3, Java 25, 5 plugins
+1 critical, 20 recommended, 18 optional
+<span class="c">[!]</span> The heap does not fit in the memory limit
+<span class="r">[+]</span> 260 entities in one chunk of world
+<span class="r">[+]</span> 128 hoppers in one chunk of world
+<span class="r">[+]</span> armor-stands-tick: true to false <span class="g">[apply]</span>
+<span class="r">[+]</span> grass-spread: 1 to 4 <span class="g">[apply]</span>
+Safe set: <span class="a">/advisor apply all-recommended</span>
+<span class="g">&gt; advisor confirm</span>
+Applied 14 changes to 2 files.</pre></div></div>
 </body>
 </html>

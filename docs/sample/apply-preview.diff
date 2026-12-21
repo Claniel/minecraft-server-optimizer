@@ -1,0 +1,46 @@
+--- a/config/paper-world-defaults.yml
++++ b/config/paper-world-defaults.yml
+@@ -57,1 +57,1 @@
+-    arrow: -1
++    arrow: 16
+@@ -58,1 +58,1 @@
+-    ender_pearl: -1
++    ender_pearl: 8
+@@ -59,1 +59,1 @@
+-    experience_orb: -1
++    experience_orb: 16
+@@ -60,1 +60,1 @@
+-    fireball: -1
++    fireball: 8
+@@ -61,1 +61,1 @@
+-    small_fireball: -1
++    small_fireball: 8
+@@ -62,1 +62,1 @@
+-    snowball: -1
++    snowball: 8
+@@ -82,1 +82,1 @@
+-    tick: true
++    tick: false
+@@ -164,1 +164,1 @@
+-        hard: default
++        hard: 96
+@@ -165,1 +165,1 @@
+-        soft: default
++        soft: 28
+@@ -249,1 +249,1 @@
+-  optimize-explosions: false
++  optimize-explosions: true
+@@ -257,1 +257,1 @@
+-      villager-trade: false
++      villager-trade: true
+@@ -306,1 +306,1 @@
+-  update-pathfinding-on-block-update: true
++  update-pathfinding-on-block-update: false
+@@ -318,1 +318,1 @@
+-  grass-spread: 1
++  grass-spread: 4
+--- a/server.properties
++++ b/server.properties
+@@ -64,1 +64,1 @@
+-simulation-distance=10
++simulation-distance=6

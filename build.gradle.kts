@@ -19,7 +19,7 @@ dependencies {
 
     testImplementation("io.papermc.paper:paper-api:$paperApi")
     testImplementation("com.networknt:json-schema-validator:1.5.9")
-    testImplementation(platform("org.junit:junit-bom:5.13.4"))
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }

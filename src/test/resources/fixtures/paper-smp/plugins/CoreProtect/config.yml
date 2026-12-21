@@ -1,0 +1,5 @@
+# CoreProtect Config (fixture)
+verbose: true
+hopper-transactions: true
+water-flow: false
+leaf-decay: true

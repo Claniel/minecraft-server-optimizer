@@ -1,0 +1,42 @@
+# ServerOptimizer settings. After a change, run /advisor reload.
+# Docs: https://claniel.github.io/minecraft-server-optimizer/
+
+profile:
+  # survival, smp, minigames or farms. Picks the playstyle values from the guide data.
+  playstyle: survival
+  # Players online at your busiest time. "auto" uses max-players from server.properties.
+  players: auto
+
+scan:
+  # How many of the busiest chunks to list per world.
+  worst-chunks: 5
+  # A chunk with at least this many entities is a finding (critical at the second number).
+  chunk-entities-warn: 250
+  chunk-entities-critical: 1000
+  # A chunk with at least this many block entities (chests, furnaces, hoppers and similar), or hoppers.
+  chunk-block-entities-warn: 300
+  chunk-hoppers-warn: 100
+  # Dropped items in one world.
+  world-items-warn: 1500
+  # With this many armor stands loaded, the advice suggests turning off their ticking.
+  armor-stands-many: 200
+  # Add up the size of each world folder (reads file sizes only, never the contents).
+  world-sizes: true
+
+chat:
+  # Findings per chat page.
+  page-size: 8
+
+apply:
+  # "/advisor apply all-recommended" only changes settings whose gameplay impact is at most this: none or low.
+  # medium is allowed here too; high never is. Any setting can still be applied by its id.
+  max-gameplay-impact: low
+  # Ids that /advisor apply must never change, even when listed by id. Example: [simulation-distance]
+  never-change: []
+
+data-updates:
+  # /advisor update-data downloads the newest guide data from GitHub over HTTPS.
+  # Off by default: the plugin works offline with the data bundled in the jar.
+  enabled: false
+  base-url: https://raw.githubusercontent.com/Claniel/minecraft-server-optimization/main/
+  timeout-seconds: 15

@@ -1,0 +1,4 @@
+# Overrides for the nether only.
+_version: 31
+tick-rates:
+  grass-spread: 8

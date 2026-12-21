@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://claniel.github.io/minecraft-server-optimizer/sitemap.xml

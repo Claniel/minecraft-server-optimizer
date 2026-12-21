@@ -1,0 +1,211 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 4 * * 1"   # weekly: catches new Paper, Purpur and Folia builds
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - name: Build, unit tests
+        run: ./gradlew --no-daemon build
+      - name: Text rules (no long dashes)
+        run: python3 tests/check_text.py
+      - name: The jar holds the plugin and the guide data, nothing from the server
+        run: |
+          JAR=$(ls build/libs/ServerOptimizer-*.jar)
+          unzip -l "$JAR" | tee jar.txt
+          grep -q "plugin.yml" jar.txt
+          grep -q "data/recommendations.json" jar.txt
+          grep -q "data/plugin-profiles.json" jar.txt
+          grep -q "data/schema/recommendations.schema.json" jar.txt
+          ! grep -E " (org/bukkit|io/papermc|net/kyori|me/lucko|com/google|org/yaml)/" jar.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plugin
+          path: build/libs/ServerOptimizer-*.jar
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: unit-test-results
+          path: build/test-results/test/*.xml
+
+  server:
+    name: ${{ matrix.name }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Java 25: current WorldEdit and WorldGuard builds need it, also on 1.21.11.
+          - name: Paper 1.21.11 with plugins
+            project: paper
+            version: "1.21.11"
+            channel: STABLE
+            java: 25
+            plugins: true
+            folia: false
+            experimental: false
+          - name: Paper 26.3 with plugins
+            project: paper
+            version: "26.3"
+            channel: STABLE
+            java: 25
+            plugins: true
+            folia: false
+            experimental: false
+          - name: Purpur 26.3 with plugins
+            project: purpur
+            version: "26.3"
+            channel: STABLE
+            java: 25
+            plugins: true
+            folia: false
+            experimental: false
+          - name: Purpur 1.21.11
+            project: purpur
+            version: "1.21.11"
+            channel: STABLE
+            java: 21
+            plugins: false
+            folia: false
+            experimental: false
+          - name: Folia 26.3
+            project: folia
+            version: "26.3"
+            channel: any
+            java: 25
+            plugins: false
+            folia: true
+            experimental: false
+          - name: Paper 26.4.1 alpha (experimental)
+            project: paper
+            version: "26.4.1"
+            channel: any
+            java: 25
+            plugins: false
+            folia: false
+            experimental: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v8
+        with:
+          name: plugin
+          path: plugin-jar
+      - name: Download the server
+        run: |
+          docker pull -q eclipse-temurin:${{ matrix.java }}-jre
+          python tests/integration/download_server.py --project ${{ matrix.project }} --version ${{ matrix.version }} --channel ${{ matrix.channel }} --dest "$RUNNER_TEMP/srv"
+          mkdir -p "$RUNNER_TEMP/srv/plugins"
+          cp plugin-jar/*.jar "$RUNNER_TEMP/srv/plugins/"
+      - name: Download free plugins from Modrinth
+        if: matrix.plugins
+        run: python tests/integration/download_plugins.py --minecraft ${{ matrix.version }} --dest "$RUNNER_TEMP/srv/plugins" luckperms coreprotect worldedit worldguard chunky
+      - name: Scan, apply, restart, rollback on a real server
+        id: test
+        # The alpha build may break at any time; it reports a warning instead of failing CI.
+        continue-on-error: ${{ matrix.experimental }}
+        run: >-
+          python tests/integration/run_test.py "$RUNNER_TEMP/srv" "$RUNNER_TEMP/out"
+          --image eclipse-temurin:${{ matrix.java }}-jre --software ${{ matrix.project }} --java ${{ matrix.java }}
+          ${{ matrix.plugins && '--plugins' || '' }} ${{ matrix.folia && '--folia' || '' }}
+      - name: Experimental result
+        if: matrix.experimental && steps.test.outcome == 'failure'
+        run: echo "::warning title=${{ matrix.name }}::The integration test failed on this alpha build."
+      - name: Results in the job summary
+        if: always()
+        run: |
+          {
+            echo "### ${{ matrix.name }}"
+            echo '```json'
+            cat "$RUNNER_TEMP/out/summary.json" 2>/dev/null || echo "no summary"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          cp "$RUNNER_TEMP/srv/server-meta.json" "$RUNNER_TEMP/out/" 2>/dev/null || true
+          cp "$RUNNER_TEMP/srv/plugins.json" "$RUNNER_TEMP/out/" 2>/dev/null || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: results-${{ matrix.project }}-${{ matrix.version }}
+          path: ${{ runner.temp }}/out
+
+  spigot:
+    name: Spigot 1.21.11 (scan only)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v8
+        with:
+          name: plugin
+          path: plugin-jar
+      - name: Cached Spigot jar
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: spigot-jar
+          key: spigot-1.21.11-buildtools-v1
+      - uses: actions/setup-java@v6
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Build Spigot with BuildTools
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p buildtools spigot-jar
+          cd buildtools
+          curl -fsSL -o BuildTools.jar https://hub.spigotmc.org/jenkins/job/BuildTools/lastSuccessfulBuild/artifact/target/BuildTools.jar
+          java -jar BuildTools.jar --rev 1.21.11 --output-dir ../spigot-jar --final-name spigot.jar > buildtools.log 2>&1 || (tail -50 buildtools.log; exit 1)
+          ls -l ../spigot-jar
+      - name: Scan on a real Spigot server
+        run: |
+          mkdir -p "$RUNNER_TEMP/srv/plugins"
+          cp spigot-jar/spigot.jar "$RUNNER_TEMP/srv/server.jar"
+          cp plugin-jar/*.jar "$RUNNER_TEMP/srv/plugins/"
+          docker pull -q eclipse-temurin:21-jre
+          python tests/integration/run_test.py "$RUNNER_TEMP/srv" "$RUNNER_TEMP/out" --image eclipse-temurin:21-jre --software spigot --java 21 --scan-only
+      - name: Results in the job summary
+        if: always()
+        run: |
+          {
+            echo "### Spigot 1.21.11"
+            echo '```json'
+            cat "$RUNNER_TEMP/out/summary.json" 2>/dev/null || echo "no summary"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: results-spigot-1.21.11
+          path: ${{ runner.temp }}/out

@@ -1,0 +1,6 @@
+regions:
+  high-frequency-flags: false
+event-handling:
+  ignore-hopper-item-move-events: false
+use-player-move-event: true
+summary-on-start: true

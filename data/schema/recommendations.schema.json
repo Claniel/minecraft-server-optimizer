@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claniel.github.io/minecraft-server-optimization/data/schema/recommendations.schema.json",
+  "title": "Minecraft server settings recommendations",
+  "description": "Settings advice with sources and measured effects. schema_version changes only when a field changes meaning or is removed.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "settings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "about": {
+      "type": "string"
+    },
+    "homepage": {
+      "type": "string",
+      "format": "uri"
+    },
+    "license": {
+      "type": "string"
+    },
+    "benchmarks": {
+      "type": "string",
+      "format": "uri"
+    },
+    "benchmarks_generated_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "settings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "file",
+          "path",
+          "software",
+          "type",
+          "default",
+          "recommended",
+          "gameplay_impact",
+          "summary",
+          "sources",
+          "measured_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "file": {
+            "enum": [
+              "server.properties",
+              "bukkit.yml",
+              "spigot.yml",
+              "config/paper-global.yml",
+              "config/paper-world-defaults.yml",
+              "purpur.yml",
+              "config/leaf-global.yml",
+              "config/gale-global.yml",
+              "config/gale-world-defaults.yml"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "description": "Dotted YAML path (or the key in server.properties)."
+          },
+          "software": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "vanilla",
+                "craftbukkit",
+                "spigot",
+                "paper",
+                "purpur",
+                "leaf",
+                "folia"
+              ]
+            },
+            "minItems": 1
+          },
+          "type": {
+            "enum": [
+              "int",
+              "float",
+              "bool",
+              "string",
+              "enum",
+              "map"
+            ]
+          },
+          "values": {
+            "type": "array"
+          },
+          "default": {
+            "description": "Documented default. A literal 'default' means the server uses the vanilla value."
+          },
+          "defaults_captured": {
+            "type": "object",
+            "description": "Defaults read from fresh servers in CI, keyed by '<software> <version>'."
+          },
+          "recommended": {
+            "type": "object",
+            "properties": {
+              "value": {},
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "by_playstyle": {
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "survival",
+                "smp",
+                "minigames",
+                "farms"
+              ]
+            }
+          },
+          "by_players": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "max",
+                "value"
+              ],
+              "properties": {
+                "max": {
+                  "type": "integer"
+                },
+                "value": {}
+              }
+            }
+          },
+          "gameplay_impact": {
+            "enum": [
+              "none",
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 20
+          },
+          "page": {
+            "type": "string"
+          },
+          "measured_by": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "group",
+                "variant"
+              ],
+              "properties": {
+                "group": {
+                  "type": "string"
+                },
+                "variant": {
+                  "type": "string"
+                },
+                "metrics": {
+                  "type": "array"
+                }
+              }
+            }
+          },
+          "measured": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "minecraft",
+                "group",
+                "variant",
+                "metric",
+                "verdict"
+              ],
+              "properties": {
+                "minecraft": {
+                  "type": "string"
+                },
+                "software": {
+                  "type": "string"
+                },
+                "group": {
+                  "type": "string"
+                },
+                "variant": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "metric": {
+                  "type": "string"
+                },
+                "baseline_mean": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "mean": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "change_pct": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "p": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "runs": {
+                  "type": "integer"
+                },
+                "verdict": {
+                  "enum": [
+                    "lower",
+                    "higher",
+                    "within noise",
+                    "not enough runs"
+                  ]
+                },
+                "measured": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "minItems": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1497 @@
+{
+ "schema_version": 1,
+ "about": "Performance profiles of popular Minecraft server plugins: what makes each one lag, which of its own settings help, and links to its docs or default config. Match plugins by jar_names, the plugin.yml name that /plugins prints.",
+ "updated": "2026-12-21",
+ "homepage": "https://claniel.github.io/minecraft-server-optimization/plugins/",
+ "license": "MIT",
+ "plugins": [
+  {
+   "id": "worldguard",
+   "name": "WorldGuard",
+   "jar_names": [
+    "WorldGuard"
+   ],
+   "category": "protection",
+   "homepage": "https://enginehub.org/worldguard",
+   "docs": "https://worldguard.enginehub.org/en/latest/",
+   "status": "maintained",
+   "last_release": "2026-12-13",
+   "latest_mc": "26.4.1",
+   "status_source": "https://modrinth.com/plugin/worldguard/versions",
+   "folia_support": true,
+   "folia_source": "https://raw.githubusercontent.com/EngineHub/WorldGuard/master/worldguard-bukkit/src/main/resources/plugin.yml",
+   "lag_sources": [
+    {
+     "what": "Region flags that depend on movement (greeting, farewell, heal, feed and a few others) make WorldGuard follow every player move, which costs a little CPU per moving player.",
+     "source": "https://worldguard.enginehub.org/en/latest/config/"
+    },
+    {
+     "what": "With regions.high-frequency-flags on, WorldGuard runs region checks for very frequent events like fire spread and liquid flow, which the docs say can hurt with many players and many regions.",
+     "source": "https://worldguard.enginehub.org/en/latest/config/"
+    },
+    {
+     "what": "By default every hopper item transfer goes through region protection, which adds up on hopper-heavy servers.",
+     "source": "https://worldguard.enginehub.org/en/latest/config/"
+    },
+    {
+     "what": "Region storage in MySQL is deprecated and the docs say it has major issues.",
+     "source": "https://worldguard.enginehub.org/en/latest/regions/storage/"
+    }
+   ],
+   "settings": [
+    {
+     "file": "config.yml",
+     "path": "regions.high-frequency-flags",
+     "default": false,
+     "suggest": false,
+     "why": "Leave it off unless you really need the fire-spread, water-flow or lava-flow flags, because it adds region checks to very frequent events.",
+     "gameplay_impact": "none",
+     "source": "https://worldguard.enginehub.org/en/latest/config/"
+    },
+    {
+     "file": "config.yml",
+     "path": "event-handling.ignore-hopper-item-move-events",
+     "default": false,
+     "suggest": true,
+     "why": "Skips protection checks on hopper transfers for a small gain on hopper-heavy servers; the trade-off is that hoppers right next to a region border can pull items out of it.",
+     "gameplay_impact": "low",
+     "source": "https://worldguard.enginehub.org/en/latest/config/"
+    },
+    {
+     "file": "config.yml",
+     "path": "use-player-move-event",
+     "default": true,
+     "suggest": false,
+     "why": "Turn it off only if you use none of the movement-based flags (greeting, farewell, heal, feed and similar), since they stop working without it.",
+     "gameplay_impact": "high",
+     "source": "https://worldguard.enginehub.org/en/latest/config/"
+    },
+    {
+     "file": "config.yml",
+     "path": "summary-on-start",
+     "default": true,
+     "suggest": false,
+     "why": "Only removes a noisy per-world summary at startup; the docs suggest disabling it when you have many worlds.",
+     "gameplay_impact": "none",
+     "source": "https://worldguard.enginehub.org/en/latest/config/"
+    }
+   ],
+   "tips": [
+    {
+     "text": "Keep regions in the default YAML storage; WorldGuard's own docs advise never using SQL for regions and say SQL support will be removed.",
+     "source": "https://worldguard.enginehub.org/en/latest/regions/storage/"
+    },
+    {
+     "text": "WorldGuard depends on the Bukkit version of WorldEdit, so a WorldEdit-compatible plugin must be installed alongside it.",
+     "source": "https://worldguard.enginehub.org/en/latest/install/"
+    },
+    {
+     "text": "FastAsyncWorldEdit can take WorldEdit's place, because its plugin.yml declares that it provides WorldEdit.",
+     "source": "https://raw.githubusercontent.com/IntellectualSites/FastAsyncWorldEdit/main/worldedit-bukkit/src/main/resources/plugin.yml"
+    },
+    {
+     "text": "FAWE is a WorldEdit fork that its authors describe as much faster and lighter on memory, and other plugins that use the WorldEdit API benefit from it too.",
+     "source": "https://raw.githubusercontent.com/IntellectualSites/FastAsyncWorldEdit/main/README.md"
+    },
+    {
+     "text": "Plain WorldEdit ships with no cap on blocks changed per edit (limits.max-blocks-changed.default is -1), so consider setting a limit for non-admin players.",
+     "source": "https://raw.githubusercontent.com/EngineHub/WorldEdit/master/worldedit-bukkit/src/main/resources/defaults/config.yml"
+    }
+   ]
+  },
+  {
+   "id": "coreprotect",
+   "name": "CoreProtect",
+   "jar_names": [
+    "CoreProtect"
+   ],
+   "category": "logging",
+   "homepage": "https://coreprotect.net/",
+   "docs": "https://docs.coreprotect.net/",
+   "status": "maintained",
+   "last_release": "2026-12-09",
+   "latest_mc": "26.3",
+   "status_source": "https://modrinth.com/plugin/coreprotect/versions",
+   "folia_support": true,
+   "folia_source": "https://raw.githubusercontent.com/PlayPro/CoreProtect/master/src/main/resources/plugin.yml",
+   "lag_sources": [
+    {
+     "what": "Logged actions are queued and written to the database in batches by a consumer, so heavy logging means more writes and a faster-growing database.",
+     "source": "https://docs.coreprotect.net/config/"
+    },
+    {
+     "what": "Hopper logging records every item a hopper moves, which on busy hopper chains is a constant stream of rows.",
+     "source": "https://raw.githubusercontent.com/PlayPro/CoreProtect/master/src/main/java/net/coreprotect/config/Config.java"
+    },
+    {
+     "what": "Data is kept until you purge it (automatic purging is off by default), so the database grows forever on an active server.",
+     "source": "https://docs.coreprotect.net/auto-purge/"
+    }
+   ],
+   "settings": [
+    {
+     "file": "config.yml",
+     "path": "hopper-transactions",
+     "default": true,
+     "suggest": false,
+     "why": "Stops logging every hopper transfer, usually the largest source of rows on farm-heavy servers.",
+     "gameplay_impact": "low",
+     "source": "https://raw.githubusercontent.com/PlayPro/CoreProtect/master/src/main/java/net/coreprotect/config/Config.java"
+    },
+    {
+     "file": "config.yml",
+     "path": "water-flow",
+     "default": true,
+     "suggest": false,
+     "why": "Stops logging water spread; you lose clean rollback of things water washed away.",
+     "gameplay_impact": "low",
+     "source": "https://raw.githubusercontent.com/PlayPro/CoreProtect/master/src/main/java/net/coreprotect/config/Config.java"
+    },
+    {
+     "file": "config.yml",
+     "path": "leaf-decay",
+     "default": true,
+     "suggest": false,
+     "why": "Natural leaf decay creates many rows that are rarely needed for grief rollback.",
+     "gameplay_impact": "low",
+     "source": "https://raw.githubusercontent.com/PlayPro/CoreProtect/master/src/main/java/net/coreprotect/config/Config.java"
+    },
+    {
+     "file": "config.yml",
+     "path": "auto-purge",
+     "default": false,
+     "suggest": "180d",
+     "why": "Deletes data older than the set age every day so the database stops growing; per the docs this needs a CoreProtect 24.0+ Patreon build.",
+     "gameplay_impact": "low",
+     "source": "https://docs.coreprotect.net/auto-purge/"
+    },
+    {
+     "file": "config.yml",
+     "path": "database-type",
+     "default": "duckdb",
+     "suggest": null,
+     "why": "Embedded DuckDB is the default for new installs and suits most servers; external mysql or clickhouse is for setups that need a separate database server.",
+     "gameplay_impact": "none",
+     "source": "https://docs.coreprotect.net/config/"
+    }
+   ],
+   "tips": [
+    {
+     "text": "For worlds that don't need history (a resource or event world), copy config.yml to <world>.yml and turn logging off there.",
+     "source": "https://docs.coreprotect.net/config/"
+    },
+    {
+     "text": "blacklist.txt can skip logging for chosen users, blocks or entities, for example #tnt or a farm mob.",
+     "source": "https://docs.coreprotect.net/config/"
+    },
+    {
+     "text": "Run /co purge t:30d (or another age) to drop old data; #optimize also reclaims space on MySQL but can make the purge much slower.",
+     "source": "https://docs.coreprotect.net/commands/"
+    },
+    {
+     "text": "DuckDB's memory limit (duckdb-memory-limit, 512MB by default) covers only its buffer manager and lives outside the Java heap, so leave RAM headroom beyond -Xmx.",
+     "source": "https://docs.coreprotect.net/config/"
+    },
+    {
+     "text": "Since 25.0, new installs use DuckDB; upgraded installs stay on SQLite or MySQL unless you change database-type yourself.",
+     "source": "https://docs.coreprotect.net/config/"
+    }
+   ]
+  },
+  {
+   "id": "dynmap",
+   "name": "Dynmap (Community Edition)",
+   "jar_names": [
+    "dynmap"
+   ],
+   "category": "map",
+   "homepage": "https://github.com/webbukkit/dynmap",
+   "docs": "https://github.com/webbukkit/dynmap/wiki",
+   "status": "maintained",
+   "last_release": "2026-12-10",
+   "latest_mc": "26.4",
+   "status_source": "https://github.com/webbukkit/dynmap/releases/tag/ce-3.10.0",
+   "folia_support": false,
+   "folia_source": "https://raw.githubusercontent.com/webbukkit/dynmap/v3.0-community-edition/spigot/src/main/resources/plugin.yml",
+   "lag_sources": [
+    {
+     "what": "Rendering loads chunks through the server thread; maxchunkspertick and per-tick-time-limit are the caps on how much of each tick it may take.",
+     "source": "https://raw.githubusercontent.com/webbukkit/dynmap/v3.0-community-edition/spigot/src/main/resources/configuration.txt"
+    },
+    {
+     "what": "The default hi-res templates can take a very long time for the first full render.",
+     "source": "https://raw.githubusercontent.com/webbukkit/dynmap/v3.0-community-edition/spigot/src/main/resources/configuration.txt"
+    },
+    {
+     "what": "Block-change triggers queue re-renders for areas that change all the time, such as farms, pistons and other machines.",
+     "source": "https://raw.githubusercontent.com/webbukkit/dynmap/v3.0-community-edition/spigot/src/main/resources/configuration.txt"
+    },
+    {
+     "what": "Rendering while you pregenerate with Chunky causes performance problems.",
+     "source": "https://github.com/pop4959/Chunky/wiki/FAQ"
+    }
+   ],
+   "settings": [
+    {
+     "file": "configuration.txt",
+     "path": "maxchunkspertick",
+     "default": 200,
+     "suggest": 100,
+     "why": "Fewer chunk loads per tick lighten the server thread; the file notes that going below 90 slows rendering noticeably.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/webbukkit/dynmap/v3.0-community-edition/spigot/src/main/resources/configuration.txt"
+    },
+    {
+     "file": "configuration.txt",
+     "path": "per-tick-time-limit",
+     "default": 50,
+     "suggest": 20,
+     "why": "Caps how many milliseconds per tick Dynmap may use on the server thread; 50 ms is a whole tick, so a lower cap leaves room for the game.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/webbukkit/dynmap/v3.0-community-edition/spigot/src/main/resources/configuration.txt"
+    },
+    {
+     "file": "configuration.txt",
+     "path": "fullrenderplayerlimit",
+     "default": 0,
+     "suggest": 1,
+     "why": "Pauses full and radius renders while this many players are online, so big renders only run on an empty server.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/webbukkit/dynmap/v3.0-community-edition/spigot/src/main/resources/configuration.txt"
+    },
+    {
+     "file": "configuration.txt",
+     "path": "tileupdatedelay",
+     "default": 30,
+     "suggest": 60,
+     "why": "Waits longer before re-rendering tiles that keep changing, which cuts repeat work around farms and machines.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/webbukkit/dynmap/v3.0-community-edition/spigot/src/main/resources/configuration.txt"
+    },
+    {
+     "file": "configuration.txt",
+     "path": "deftemplatesuffix",
+     "default": "hires",
+     "suggest": "lowres",
+     "why": "Low-res templates render much faster than the hi-res default; existing maps need a fresh full render after the switch.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/webbukkit/dynmap/v3.0-community-edition/spigot/src/main/resources/configuration.txt"
+    }
+   ],
+   "tips": [
+    {
+     "text": "Pregenerate first, keep Dynmap from rendering during pregeneration, then run one dynmap fullrender per world.",
+     "source": "https://github.com/pop4959/Chunky/wiki/FAQ"
+    },
+    {
+     "text": "For many map viewers, Dynmap can be served by a standalone web server reading MySQL or SQLite storage; the wiki warns that switching storage starts the tiles from scratch.",
+     "source": "https://github.com/webbukkit/dynmap/wiki/%5BTutorial%5D-Setting-up-a-standalone-web-server-with-MySQL-SQLite"
+    },
+    {
+     "text": "The sqlite storage option keeps every tile in one database file, which the config warns can get very big.",
+     "source": "https://raw.githubusercontent.com/webbukkit/dynmap/v3.0-community-edition/spigot/src/main/resources/configuration.txt"
+    },
+    {
+     "text": "Dynmap is now maintained as the Community Edition (ce-* releases in the webbukkit/dynmap GitHub repo), set up with the original author's agreement; get new builds there.",
+     "source": "https://github.com/webbukkit/dynmap/wiki/Community-Edition"
+    },
+    {
+     "text": "Dynmap does not declare Folia support in its plugin.yml, so it will not load on Folia; use BlueMap or squaremap there.",
+     "source": "https://raw.githubusercontent.com/webbukkit/dynmap/v3.0-community-edition/spigot/src/main/resources/plugin.yml"
+    }
+   ]
+  },
+  {
+   "id": "bluemap",
+   "name": "BlueMap",
+   "jar_names": [
+    "BlueMap"
+   ],
+   "category": "map",
+   "homepage": "https://bluemap.bluecolored.de/",
+   "docs": "https://bluemap.bluecolored.de/wiki/",
+   "status": "maintained",
+   "last_release": "2026-12-09",
+   "latest_mc": "26.4.1",
+   "status_source": "https://modrinth.com/plugin/bluemap/versions",
+   "folia_support": true,
+   "folia_source": "https://raw.githubusercontent.com/BlueMap-Minecraft/BlueMap/master/implementations/paper/src/main/resources/plugin.yml",
+   "lag_sources": [
+    {
+     "what": "The first render converts the whole world into 3D models and keeps the CPU busy for a while; after that only changed chunks are redone.",
+     "source": "https://bluemap.bluecolored.de/wiki/FAQ.html"
+    },
+    {
+     "what": "Rendering runs off the server thread, so it only hurts TPS when the CPU is fully used; render-thread-count decides how many cores it takes.",
+     "source": "https://bluemap.bluecolored.de/wiki/FAQ.html"
+    },
+    {
+     "what": "On huge worlds (over 10,000 region files) the periodic region-file check adds CPU and disk reads.",
+     "source": "https://raw.githubusercontent.com/BlueMap-Minecraft/BlueMap/master/common/src/main/resources/de/bluecolored/bluemap/config/core.conf"
+    },
+    {
+     "what": "The built-in web server is light but can be overwhelmed by many viewers at once.",
+     "source": "https://bluemap.bluecolored.de/wiki/webserver/ExternalWebserversFile.html"
+    }
+   ],
+   "settings": [
+    {
+     "file": "core.conf",
+     "path": "render-thread-count",
+     "default": 1,
+     "suggest": null,
+     "why": "Raise it only if the machine has spare cores; the file warns more threads can slow the host, and 0 or negative values mean 'all cores minus N'.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/BlueMap-Minecraft/BlueMap/master/common/src/main/resources/de/bluecolored/bluemap/config/core.conf"
+    },
+    {
+     "file": "core.conf",
+     "path": "region-file-check-interval",
+     "default": 5,
+     "suggest": 30,
+     "why": "Checks region files for changes less often; the file suggests raising it (or 0 to disable) for huge worlds.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/BlueMap-Minecraft/BlueMap/master/common/src/main/resources/de/bluecolored/bluemap/config/core.conf"
+    },
+    {
+     "file": "plugin.conf",
+     "path": "player-render-limit",
+     "default": -1,
+     "suggest": 10,
+     "why": "Pauses map updates while this many players or more are online and resumes when it gets quieter.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/BlueMap-Minecraft/BlueMap/master/common/src/main/resources/de/bluecolored/bluemap/config/plugin.conf"
+    },
+    {
+     "file": "maps/<map>.conf",
+     "path": "min-inhabited-time",
+     "default": 0,
+     "suggest": 1200,
+     "why": "Renders only chunks players have spent time near, skipping untouched pregenerated land.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/BlueMap-Minecraft/BlueMap/master/common/src/main/resources/de/bluecolored/bluemap/config/maps/map.conf"
+    },
+    {
+     "file": "maps/<map>.conf",
+     "path": "enable-perspective-view",
+     "default": true,
+     "suggest": false,
+     "why": "With only the flat view enabled (perspective and free-flight off), renders are faster and the map takes less storage.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/BlueMap-Minecraft/BlueMap/master/common/src/main/resources/de/bluecolored/bluemap/config/maps/map.conf"
+    },
+    {
+     "file": "maps/<map>.conf",
+     "path": "enable-free-flight-view",
+     "default": true,
+     "suggest": false,
+     "why": "Turn off together with perspective view to get the faster flat-only render.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/BlueMap-Minecraft/BlueMap/master/common/src/main/resources/de/bluecolored/bluemap/config/maps/map.conf"
+    }
+   ],
+   "tips": [
+    {
+     "text": "For a bigger audience, serve the web app with NGINX or Apache straight from the map storage instead of the internal web server.",
+     "source": "https://bluemap.bluecolored.de/wiki/webserver/ExternalWebserversFile.html"
+    },
+    {
+     "text": "BlueMap also runs as a standalone CLI app that renders a world without a Minecraft server, so heavy renders can happen on a copy of the world.",
+     "source": "https://bluemap.bluecolored.de/wiki/getting-started/Installation.html"
+    },
+    {
+     "text": "Pregenerate the world first, then start a full render so new chunks show up on the map.",
+     "source": "https://github.com/pop4959/Chunky/wiki/Map-rendering"
+    }
+   ]
+  },
+  {
+   "id": "squaremap",
+   "name": "squaremap",
+   "jar_names": [
+    "squaremap"
+   ],
+   "category": "map",
+   "homepage": "https://modrinth.com/plugin/squaremap",
+   "docs": "https://github.com/jpenilla/squaremap/wiki",
+   "status": "maintained",
+   "last_release": "2026-11-17",
+   "latest_mc": "26.3",
+   "status_source": "https://modrinth.com/plugin/squaremap/versions",
+   "folia_support": true,
+   "folia_source": "https://raw.githubusercontent.com/jpenilla/squaremap/master/paper/build.gradle.kts",
+   "lag_sources": [
+    {
+     "what": "Background rendering re-renders queued chunks on a timer, and worker counts default to a share of your CPU threads.",
+     "source": "https://github.com/jpenilla/squaremap/wiki/Default-config.yml"
+    },
+    {
+     "what": "Some update triggers (block physics, chunk loads, player movement) fire extremely often and are off by default because they can be heavy.",
+     "source": "https://github.com/jpenilla/squaremap/wiki/Default-advanced.yml"
+    }
+   ],
+   "settings": [
+    {
+     "file": "config.yml",
+     "path": "world-settings.default.map.render.background.interval-seconds",
+     "default": 15,
+     "suggest": 30,
+     "why": "Checks the update queue half as often, spreading background render work out.",
+     "gameplay_impact": "none",
+     "source": "https://github.com/jpenilla/squaremap/wiki/Default-config.yml"
+    },
+    {
+     "file": "config.yml",
+     "path": "world-settings.default.map.render.background.max-chunks-per-interval",
+     "default": 2048,
+     "suggest": 1024,
+     "why": "Caps how many queued chunks one background pass renders.",
+     "gameplay_impact": "none",
+     "source": "https://github.com/jpenilla/squaremap/wiki/Default-config.yml"
+    },
+    {
+     "file": "config.yml",
+     "path": "world-settings.default.map.render.full.workers",
+     "default": "default",
+     "suggest": 2,
+     "why": "A fixed small worker count keeps full renders from competing with the server on small or shared hosts; 'default' uses about a quarter of the CPU threads.",
+     "gameplay_impact": "none",
+     "source": "https://github.com/jpenilla/squaremap/wiki/Default-config.yml"
+    },
+    {
+     "file": "advanced.yml",
+     "path": "settings.event-listeners.BlockPhysicsEvent",
+     "default": false,
+     "suggest": false,
+     "why": "Keep it off; the file warns this event can fire thousands of times per second on a busy server.",
+     "gameplay_impact": "none",
+     "source": "https://github.com/jpenilla/squaremap/wiki/Default-advanced.yml"
+    }
+   ],
+   "tips": [
+    {
+     "text": "Pregenerate the world first, then do a full render so the new chunks appear.",
+     "source": "https://github.com/pop4959/Chunky/wiki/Map-rendering"
+    },
+    {
+     "text": "You can switch off the internal web server and host the web folder yourself, for example when you need SSL.",
+     "source": "https://github.com/jpenilla/squaremap/wiki/Internal-vs-External-Web-Server"
+    }
+   ]
+  },
+  {
+   "id": "mcmmo",
+   "name": "mcMMO",
+   "jar_names": [
+    "mcMMO"
+   ],
+   "category": "rpg",
+   "homepage": "https://mcmmo.org/",
+   "docs": "https://wiki.mcmmo.org/",
+   "status": "maintained",
+   "last_release": "2026-12-09",
+   "latest_mc": "26.4",
+   "status_source": "https://www.spigotmc.org/resources/64348/updates",
+   "folia_support": true,
+   "folia_source": "https://raw.githubusercontent.com/mcMMO-Dev/mcMMO/master/src/main/resources/plugin.yml",
+   "lag_sources": [
+    {
+     "what": "Refreshing chunks after Super Breaker, Giga Drill Breaker and Berserk is resource intensive on larger servers (off by default).",
+     "source": "https://raw.githubusercontent.com/mcMMO-Dev/mcMMO/master/src/main/resources/config.yml"
+    },
+    {
+     "what": "One Tree Feller activation can break up to Tree_Feller_Threshold blocks (1000 by default) at once.",
+     "source": "https://raw.githubusercontent.com/mcMMO-Dev/mcMMO/master/src/main/resources/config.yml"
+    },
+    {
+     "what": "A larger PlaceholderAPI leaderboard cache uses more memory and reads more database rows on every refresh.",
+     "source": "https://raw.githubusercontent.com/mcMMO-Dev/mcMMO/master/src/main/resources/config.yml"
+    }
+   ],
+   "settings": [
+    {
+     "file": "config.yml",
+     "path": "General.Refresh_Chunks",
+     "default": false,
+     "suggest": false,
+     "why": "Keep it off; the config calls it resource intensive for larger servers.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/mcMMO-Dev/mcMMO/master/src/main/resources/config.yml"
+    },
+    {
+     "file": "config.yml",
+     "path": "Abilities.Limits.Tree_Feller_Threshold",
+     "default": 1000,
+     "suggest": 500,
+     "why": "Smaller cap on blocks broken by a single Tree Feller use, so huge custom trees don't spike one tick.",
+     "gameplay_impact": "low",
+     "source": "https://raw.githubusercontent.com/mcMMO-Dev/mcMMO/master/src/main/resources/config.yml"
+    },
+    {
+     "file": "config.yml",
+     "path": "General.PlaceholderAPI.Leaderboards.Max_Tracked_Rank",
+     "default": 100,
+     "suggest": 100,
+     "why": "Keep it near the default; higher values cost memory and database reads on each cache refresh (allowed range 10 to 1000).",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/mcMMO-Dev/mcMMO/master/src/main/resources/config.yml"
+    }
+   ],
+   "tips": [
+    {
+     "text": "mcMMO uses a flatfile by default; MySQL.Enabled switches to MySQL/MariaDB, and the MaxConnections pools must be large enough for bursts of logins.",
+     "source": "https://raw.githubusercontent.com/mcMMO-Dev/mcMMO/master/src/main/resources/config.yml"
+    }
+   ]
+  },
+  {
+   "id": "jobs-reborn",
+   "name": "Jobs Reborn",
+   "jar_names": [
+    "Jobs"
+   ],
+   "category": "economy",
+   "homepage": "https://www.spigotmc.org/resources/jobs-reborn.4216/",
+   "docs": "https://www.zrips.net/jobs/",
+   "status": "maintained",
+   "last_release": "2026-10-08",
+   "latest_mc": "26.2",
+   "status_source": "https://www.spigotmc.org/resources/jobs-reborn.4216/updates",
+   "folia_support": true,
+   "folia_source": "https://raw.githubusercontent.com/Zrips/Jobs/master/src/main/resources/plugin.yml",
+   "lag_sources": [
+    {
+     "what": "Payouts are sent in batches, and the config warns that a too-short batch delay can cause tick lag.",
+     "source": "https://raw.githubusercontent.com/Zrips/Jobs/master/src/main/java/com/gamingmesh/jobs/config/GeneralConfigManager.java"
+    },
+    {
+     "what": "Saving explored-chunk data to the database uses more memory and slows server startup.",
+     "source": "https://raw.githubusercontent.com/Zrips/Jobs/master/src/main/java/com/gamingmesh/jobs/config/GeneralConfigManager.java"
+    },
+    {
+     "what": "Logging.Use writes every job action of every player to the database.",
+     "source": "https://raw.githubusercontent.com/Zrips/Jobs/master/src/main/java/com/gamingmesh/jobs/config/GeneralConfigManager.java"
+    }
+   ],
+   "settings": [
+    {
+     "file": "generalConfig.yml",
+     "path": "economy-batch-delay",
+     "default": 5,
+     "suggest": 10,
+     "why": "Pays players less often in bigger batches; the config says raising it improves economy performance at the cost of later payments.",
+     "gameplay_impact": "low",
+     "source": "https://raw.githubusercontent.com/Zrips/Jobs/master/src/main/java/com/gamingmesh/jobs/config/GeneralConfigManager.java"
+    },
+    {
+     "file": "generalConfig.yml",
+     "path": "economy-async",
+     "default": true,
+     "suggest": true,
+     "why": "Keep economy calls async; only disable it if your economy plugin is not thread safe.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/Zrips/Jobs/master/src/main/java/com/gamingmesh/jobs/config/GeneralConfigManager.java"
+    },
+    {
+     "file": "generalConfig.yml",
+     "path": "Optimizations.Explore.SaveIntoDatabase",
+     "default": false,
+     "suggest": false,
+     "why": "Keep it off so exploration data resets on restart, which frees memory and speeds up startup.",
+     "gameplay_impact": "low",
+     "source": "https://raw.githubusercontent.com/Zrips/Jobs/master/src/main/java/com/gamingmesh/jobs/config/GeneralConfigManager.java"
+    },
+    {
+     "file": "generalConfig.yml",
+     "path": "Optimizations.Explore.Compact",
+     "default": true,
+     "suggest": true,
+     "why": "Keep it on; fully explored chunks stop storing the list of players who explored them, saving memory.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/Zrips/Jobs/master/src/main/java/com/gamingmesh/jobs/config/GeneralConfigManager.java"
+    },
+    {
+     "file": "generalConfig.yml",
+     "path": "Logging.Use",
+     "default": false,
+     "suggest": false,
+     "why": "Leave job-action logging off unless you need the statistics.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/Zrips/Jobs/master/src/main/java/com/gamingmesh/jobs/config/GeneralConfigManager.java"
+    }
+   ],
+   "tips": [
+    {
+     "text": "Optimizations.DBCleaning can drop low-level jobs and long-inactive users to keep the database small; back up the database before turning it on.",
+     "source": "https://raw.githubusercontent.com/Zrips/Jobs/master/src/main/java/com/gamingmesh/jobs/config/GeneralConfigManager.java"
+    }
+   ]
+  },
+  {
+   "id": "itemsadder",
+   "name": "ItemsAdder",
+   "jar_names": [
+    "ItemsAdder"
+   ],
+   "category": "items",
+   "homepage": "https://www.spigotmc.org/resources/73355/",
+   "docs": "https://wiki.itemsadder.com/",
+   "status": "maintained",
+   "last_release": "2026-08-21",
+   "latest_mc": "26.2",
+   "status_source": "https://www.spigotmc.org/resources/73355/updates",
+   "folia_support": "unknown",
+   "folia_source": null,
+   "lag_sources": [
+    {
+     "what": "Animated custom entities send packets nonstop; the docs' own test of 25 idle animated models measured roughly 160 to 300 KiB/s of network traffic.",
+     "source": "https://wiki.itemsadder.com/faq/modelengine-vs-itemsadder"
+    },
+    {
+     "what": "Furniture, furniture vehicles and custom entities are limited per chunk in config.yml, which keeps them from piling up in one spot.",
+     "source": "https://wiki.itemsadder.com/adding-content/entities/advanced-settings"
+    }
+   ],
+   "settings": [
+    {
+     "file": "config.yml",
+     "path": "entities.max_furniture_per_chunk",
+     "default": 20,
+     "suggest": null,
+     "why": "Lower it if furniture-heavy builds cause lag in a chunk; the limit caps how much furniture one chunk can hold.",
+     "gameplay_impact": "low",
+     "source": "https://wiki.itemsadder.com/adding-content/entities/advanced-settings"
+    },
+    {
+     "file": "config.yml",
+     "path": "entities.max-furniture-vehicles-per-chunk",
+     "default": 30,
+     "suggest": null,
+     "why": "Same idea for furniture vehicles.",
+     "gameplay_impact": "low",
+     "source": "https://wiki.itemsadder.com/adding-content/entities/advanced-settings"
+    },
+    {
+     "file": "config.yml",
+     "path": "entities.custom_entities.max_per_chunk",
+     "default": 5,
+     "suggest": null,
+     "why": "Maximum custom entities per chunk; keep it low on busy servers.",
+     "gameplay_impact": "low",
+     "source": "https://wiki.itemsadder.com/adding-content/entities/advanced-settings"
+    },
+    {
+     "file": "config.yml",
+     "path": "entities.custom_entities.expert_users.delay_packets",
+     "default": false,
+     "suggest": null,
+     "why": "Delaying packets lowers CPU use but can make animations stutter, so the docs say not to enable it without knowing the side effects.",
+     "gameplay_impact": "low",
+     "source": "https://wiki.itemsadder.com/adding-content/entities/advanced-settings"
+    }
+   ],
+   "tips": [
+    {
+     "text": "Host the resource pack with one of the recommended methods (Simple Self Host, LobFile, self hosting); Dropbox, Google Drive and OneDrive are listed as not recommended.",
+     "source": "https://wiki.itemsadder.com/plugin-usage/plugin-configuration/resourcepack-hosting"
+    }
+   ]
+  },
+  {
+   "id": "oraxen",
+   "name": "Oraxen",
+   "jar_names": [
+    "Oraxen"
+   ],
+   "category": "items",
+   "homepage": "https://oraxen.com/",
+   "docs": "https://docs.oraxen.com/",
+   "status": "maintained",
+   "last_release": "2026-12-09",
+   "latest_mc": "26.4",
+   "status_source": "https://github.com/oraxen/oraxen/releases",
+   "folia_support": true,
+   "folia_source": "https://raw.githubusercontent.com/oraxen/oraxen/master/README.md",
+   "lag_sources": [
+    {
+     "what": "Custom blocks reuse vanilla backing blocks (types FULL, STRING, CHORUS and others), and Oraxen relies on switching off Paper block updates for them in paper-global.yml.",
+     "source": "https://docs.oraxen.com/usage/settings"
+    },
+    {
+     "what": "Mechanics you don't use stay active until you disable them, and big textures or many model variations make the resource pack heavier; the FAQ lists both under performance.",
+     "source": "https://docs.oraxen.com/faq"
+    },
+    {
+     "what": "Re-sending the resource pack in game can cause lag, as Oraxen's own default retry message warns.",
+     "source": "https://raw.githubusercontent.com/oraxen/oraxen/master/src/main/resources/settings.yml"
+    },
+    {
+     "what": "Furniture that grows (evolution) is checked on a timer, every 200 ticks by default.",
+     "source": "https://raw.githubusercontent.com/oraxen/oraxen/master/src/main/resources/mechanics.yml"
+    }
+   ],
+   "settings": [
+    {
+     "file": "settings.yml",
+     "path": "general.auto-update.paper-config",
+     "default": true,
+     "suggest": true,
+     "why": "Keep it on so Oraxen keeps block updates for custom blocks disabled in paper-global.yml.",
+     "gameplay_impact": "none",
+     "source": "https://docs.oraxen.com/usage/settings"
+    },
+    {
+     "file": "mechanics.yml",
+     "path": "furniture.evolution_check_delay",
+     "default": 200,
+     "suggest": 400,
+     "why": "Checks growing furniture half as often; plants just grow in coarser steps.",
+     "gameplay_impact": "low",
+     "source": "https://raw.githubusercontent.com/oraxen/oraxen/master/src/main/resources/mechanics.yml"
+    },
+    {
+     "file": "settings.yml",
+     "path": "pack.compression",
+     "default": "BEST_COMPRESSION",
+     "suggest": "BEST_COMPRESSION",
+     "why": "Keep the strongest zip compression so players download a smaller pack.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/oraxen/oraxen/master/src/main/resources/settings.yml"
+    }
+   ],
+   "tips": [
+    {
+     "text": "Disable every mechanic you don't use in settings.yml and mechanics.yml (each has an enabled flag), use texture atlases and sensible texture sizes, and limit model variations per item.",
+     "source": "https://docs.oraxen.com/faq"
+    },
+    {
+     "text": "Oraxen is still actively released and supports Paper (and forks) and Folia from 1.20.1 to 26.4.",
+     "source": "https://raw.githubusercontent.com/oraxen/oraxen/master/README.md"
+    }
+   ]
+  },
+  {
+   "id": "modelengine",
+   "name": "ModelEngine 4",
+   "jar_names": [
+    "ModelEngine"
+   ],
+   "category": "mobs",
+   "homepage": "https://mythiccraft.io/index.php?resources/model-engine%E2%80%94ultimate-entity-model-manager-1-19-4-26-2.1213/",
+   "docs": "https://wiki.mythiccraft.io/modelengine",
+   "status": "maintained",
+   "last_release": "2026-09-26",
+   "latest_mc": "26.3",
+   "status_source": "https://mythiccraft.io/index.php?resources/model-engine%E2%80%94ultimate-entity-model-manager-1-19-4-26-2.1213/updates",
+   "folia_support": true,
+   "folia_source": "https://mythiccraft.io/index.php?resources/model-engine%E2%80%94ultimate-entity-model-manager-1-19-4-26-2.1213/updates",
+   "lag_sources": [
+    {
+     "what": "Animated models generate a lot of entity packets; the wiki says ModelEngine's network optimizations greatly reduce that load and should all stay enabled.",
+     "source": "https://wiki.mythiccraft.io/modelengine/Configuration"
+    },
+    {
+     "what": "Packets in one bundle are processed in the same client tick, so an oversized bundle can lag the client.",
+     "source": "https://wiki.mythiccraft.io/modelengine/Configuration"
+    },
+    {
+     "what": "Culling is calculated on worker threads, and a smaller cull interval means more frequent checks and more work.",
+     "source": "https://wiki.mythiccraft.io/modelengine/Configuration"
+    }
+   ],
+   "settings": [],
+   "tips": [
+    {
+     "text": "Keep every Network Optimization option on (Bundle Everything, the culling methods, Reduce Update When Far); the wiki strongly recommends it.",
+     "source": "https://wiki.mythiccraft.io/modelengine/Configuration"
+    },
+    {
+     "text": "Engine Threads / Max Engine Threads control animation worker threads, and Culling Threads / Max Culling Threads control culling threads, so these are the knobs to check on a CPU-bound host.",
+     "source": "https://wiki.mythiccraft.io/modelengine/Configuration"
+    },
+    {
+     "text": "Reduce Update When Far sends fewer animation updates to distant players (full rate only within 8 blocks by default).",
+     "source": "https://wiki.mythiccraft.io/modelengine/Configuration"
+    },
+    {
+     "text": "The wiki names options by title, not by exact YAML key, so look the keys up in your generated config.yml before editing; no settings are listed here for that reason.",
+     "source": "https://wiki.mythiccraft.io/modelengine/Configuration"
+    }
+   ]
+  },
+  {
+   "id": "mythicmobs",
+   "name": "MythicMobs",
+   "jar_names": [
+    "MythicMobs"
+   ],
+   "category": "mobs",
+   "homepage": "https://mythiccraft.io/index.php?resources/mythicmobs.1/",
+   "docs": "https://wiki.mythiccraft.io/mythicmobs",
+   "status": "maintained",
+   "last_release": "2026-10-30",
+   "latest_mc": "26.3",
+   "status_source": "https://modrinth.com/plugin/mythicmobs/versions",
+   "folia_support": true,
+   "folia_source": "https://modrinth.com/plugin/mythicmobs/versions",
+   "lag_sources": [
+    {
+     "what": "Random spawning searches for spawn points every tick within a time budget (MaxGenerationTime, 5 ms by default).",
+     "source": "https://wiki.mythiccraft.io/mythicmobs/Config/config-spawning"
+    },
+    {
+     "what": "Spawners that don't wait for nearby players stay active everywhere; the wiki marks CheckForPlayers: true as recommended for performance.",
+     "source": "https://wiki.mythiccraft.io/mythicmobs/Spawners"
+    },
+    {
+     "what": "Mobs set to Despawn NEVER or PERSISTENT do not despawn on their own, so they stay around until killed.",
+     "source": "https://wiki.mythiccraft.io/mythicmobs/Mobs/Options"
+    },
+    {
+     "what": "Very large Size values for slimes, magma cubes and phantoms can cause server lag and even crashes.",
+     "source": "https://wiki.mythiccraft.io/mythicmobs/Mobs/Options"
+    }
+   ],
+   "settings": [
+    {
+     "file": "config/config-spawning.yml",
+     "path": "Configuration.RandomSpawning.MaxGenerationTime",
+     "default": 5,
+     "suggest": 2,
+     "why": "Gives random spawning fewer milliseconds per tick; spawns slow down a little when the server is busy.",
+     "gameplay_impact": "low",
+     "source": "https://wiki.mythiccraft.io/mythicmobs/Config/config-spawning"
+    },
+    {
+     "file": "config/config-general.yml",
+     "path": "Configuration.Features.RandomSpawning",
+     "default": true,
+     "suggest": false,
+     "why": "If you define no RandomSpawns, switch the whole feature off.",
+     "gameplay_impact": "none",
+     "source": "https://wiki.mythiccraft.io/mythicmobs/Config/config-general"
+    },
+    {
+     "file": "config/config-general.yml",
+     "path": "Configuration.Packet.RespectClientParticleVisibility",
+     "default": false,
+     "suggest": true,
+     "why": "Sends fewer particles to players who chose Decreased (50%) or Minimal (10%) particles in their video settings.",
+     "gameplay_impact": "low",
+     "source": "https://wiki.mythiccraft.io/mythicmobs/Config/config-general"
+    },
+    {
+     "file": "config/config-general.yml",
+     "path": "Configuration.Packet.ParticleTickBatchEnabled",
+     "default": true,
+     "suggest": true,
+     "why": "Keep it on; it bundles each player's particle packets for a tick into one bundle.",
+     "gameplay_impact": "none",
+     "source": "https://wiki.mythiccraft.io/mythicmobs/Config/config-general"
+    },
+    {
+     "file": "config/config-mobs.yml",
+     "path": "Configuration.DefaultMobOptions.Despawn",
+     "default": true,
+     "suggest": true,
+     "why": "Keep mobs despawnable by default so they don't accumulate.",
+     "gameplay_impact": "none",
+     "source": "https://wiki.mythiccraft.io/mythicmobs/Config/config-mobs"
+    }
+   ],
+   "tips": [
+    {
+     "text": "Leave the Clock values in config-general.yml alone; the file itself says changing them isn't recommended.",
+     "source": "https://wiki.mythiccraft.io/mythicmobs/Config/config-general"
+    },
+    {
+     "text": "Give spawners CheckForPlayers: true (the default) and a sensible ActivationRange (40 blocks by default) so they idle when nobody is near.",
+     "source": "https://wiki.mythiccraft.io/mythicmobs/Spawners"
+    }
+   ]
+  },
+  {
+   "id": "luckperms",
+   "name": "LuckPerms",
+   "jar_names": [
+    "LuckPerms"
+   ],
+   "category": "permissions",
+   "homepage": "https://luckperms.net/",
+   "docs": "https://luckperms.net/wiki",
+   "status": "maintained",
+   "last_release": "2026-12-10",
+   "latest_mc": "26.4",
+   "status_source": "https://modrinth.com/plugin/luckperms/versions",
+   "folia_support": true,
+   "folia_source": "https://raw.githubusercontent.com/lucko/LuckPerms/master/bukkit/loader/src/main/resources/plugin.yml",
+   "lag_sources": [],
+   "settings": [],
+   "tips": [
+    {
+     "text": "LuckPerms has no performance tuning knobs worth changing; the options that matter are storage and syncing.",
+     "source": "https://raw.githubusercontent.com/lucko/LuckPerms/master/bukkit/src/main/resources/config.yml"
+    },
+    {
+     "text": "The default H2 file database is fine for one server; for a network, use MariaDB (the config prefers it over MySQL) together with a messaging service.",
+     "source": "https://raw.githubusercontent.com/lucko/LuckPerms/master/bukkit/src/main/resources/config.yml"
+    },
+    {
+     "text": "When a messaging service is set up, keep sync-minutes at -1 so LuckPerms does not poll the database.",
+     "source": "https://raw.githubusercontent.com/lucko/LuckPerms/master/bukkit/src/main/resources/config.yml"
+    },
+    {
+     "text": "On remote storage without a messaging service, the config suggests a sync-minutes value around 3.",
+     "source": "https://raw.githubusercontent.com/lucko/LuckPerms/master/bukkit/src/main/resources/config.yml"
+    }
+   ]
+  },
+  {
+   "id": "essentialsx",
+   "name": "EssentialsX",
+   "jar_names": [
+    "Essentials",
+    "EssentialsChat",
+    "EssentialsSpawn",
+    "EssentialsProtect",
+    "EssentialsAntiBuild",
+    "EssentialsGeoIP",
+    "EssentialsDiscord",
+    "EssentialsDiscordLink",
+    "EssentialsXMPP"
+   ],
+   "category": "essentials",
+   "homepage": "https://essentialsx.net/",
+   "docs": "https://essentialsx.net/wiki/Home.html",
+   "status": "maintained",
+   "last_release": "2026-12-21",
+   "latest_mc": "26.4.1",
+   "status_source": "https://modrinth.com/plugin/essentialsx/versions",
+   "folia_support": false,
+   "folia_source": "https://raw.githubusercontent.com/EssentialsX/Essentials/2.x/Essentials/src/main/resources/plugin.yml",
+   "lag_sources": [
+    {
+     "what": "Essentials signs can be clicked rapidly; sign-use-per-second is the built-in lag guard for that.",
+     "source": "https://raw.githubusercontent.com/EssentialsX/Essentials/2.x/Essentials/src/main/resources/config.yml"
+    },
+    {
+     "what": "economy-log-update-enabled logs every Vault transaction from other plugins and fills the log quickly.",
+     "source": "https://raw.githubusercontent.com/EssentialsX/Essentials/2.x/Essentials/src/main/resources/config.yml"
+    },
+    {
+     "what": "Without baltop-entry-limit the balance-top cache holds every player, which costs memory on servers with many players.",
+     "source": "https://raw.githubusercontent.com/EssentialsX/Essentials/2.x/Essentials/src/main/resources/config.yml"
+    }
+   ],
+   "settings": [
+    {
+     "file": "config.yml",
+     "path": "sign-use-per-second",
+     "default": 4,
+     "suggest": 4,
+     "why": "Keep the click limit low (1 to 20); lower values reduce lag at the cost of annoying fast clickers.",
+     "gameplay_impact": "low",
+     "source": "https://raw.githubusercontent.com/EssentialsX/Essentials/2.x/Essentials/src/main/resources/config.yml"
+    },
+    {
+     "file": "config.yml",
+     "path": "baltop-entry-limit",
+     "default": -1,
+     "suggest": 100,
+     "why": "Caps cached balance-top entries; the config recommends a limit for servers with many players.",
+     "gameplay_impact": "low",
+     "source": "https://raw.githubusercontent.com/EssentialsX/Essentials/2.x/Essentials/src/main/resources/config.yml"
+    },
+    {
+     "file": "config.yml",
+     "path": "economy-log-update-enabled",
+     "default": false,
+     "suggest": false,
+     "why": "Leave it off outside of testing; it logs every Vault transaction.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/EssentialsX/Essentials/2.x/Essentials/src/main/resources/config.yml"
+    }
+   ],
+   "tips": [
+    {
+     "text": "EssentialsX does not declare Folia support in its plugin.yml, so it will not load on Folia.",
+     "source": "https://raw.githubusercontent.com/EssentialsX/Essentials/2.x/Essentials/src/main/resources/plugin.yml"
+    }
+   ]
+  },
+  {
+   "id": "citizens",
+   "name": "Citizens",
+   "jar_names": [
+    "Citizens"
+   ],
+   "category": "npc",
+   "homepage": "https://citizensnpcs.co/",
+   "docs": "https://wiki.citizensnpcs.co/",
+   "status": "maintained",
+   "last_release": "2026-12-09",
+   "latest_mc": "26.4",
+   "status_source": "https://www.spigotmc.org/resources/citizens.13811/updates",
+   "folia_support": true,
+   "folia_source": "https://raw.githubusercontent.com/CitizensDev/Citizens2/master/main/src/main/resources/plugin.yml",
+   "lag_sources": [
+    {
+     "what": "NPCs that walk around use more CPU than ones standing still, and NPCs that keep chunks loaded use more RAM.",
+     "source": "https://wiki.citizensnpcs.co/Frequently_Asked_Questions"
+    },
+    {
+     "what": "Long pathfinding ranges are expensive; the config says not to set the range too high and to path in shorter segments.",
+     "source": "https://raw.githubusercontent.com/CitizensDev/Citizens2/master/main/src/main/java/net/citizensnpcs/Settings.java"
+    },
+    {
+     "what": "Simulated jumping in the Citizens pathfinder increases pathfinding CPU cost.",
+     "source": "https://raw.githubusercontent.com/CitizensDev/Citizens2/master/main/src/main/java/net/citizensnpcs/Settings.java"
+    }
+   ],
+   "settings": [
+    {
+     "file": "config.yml",
+     "path": "npc.pathfinding.pathfinder-type",
+     "default": "MINECRAFT",
+     "suggest": "CITIZENS_ASYNC",
+     "why": "The async pathfinder is faster but needs more than one CPU core and more memory.",
+     "gameplay_impact": "low",
+     "source": "https://raw.githubusercontent.com/CitizensDev/Citizens2/master/main/src/main/java/net/citizensnpcs/Settings.java"
+    },
+    {
+     "file": "config.yml",
+     "path": "npc.pathfinding.default-range-blocks",
+     "default": 100.0,
+     "suggest": null,
+     "why": "Don't raise it; long paths should be split into shorter segments instead.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/CitizensDev/Citizens2/master/main/src/main/java/net/citizensnpcs/Settings.java"
+    },
+    {
+     "file": "config.yml",
+     "path": "npc.packets.update-delay",
+     "default": 30,
+     "suggest": 60,
+     "why": "The wiki calls it a performance option: higher means slower equipment updates but less work.",
+     "gameplay_impact": "low",
+     "source": "https://wiki.citizensnpcs.co/Configuration"
+    },
+    {
+     "file": "config.yml",
+     "path": "npc.hologram.update-rate",
+     "default": "1s",
+     "suggest": "5s",
+     "why": "Refreshes hologram names and placeholders less often.",
+     "gameplay_impact": "low",
+     "source": "https://raw.githubusercontent.com/CitizensDev/Citizens2/master/main/src/main/java/net/citizensnpcs/Settings.java"
+    },
+    {
+     "file": "config.yml",
+     "path": "npc.pathfinding.citizens.experimental-jumps",
+     "default": false,
+     "suggest": false,
+     "why": "Keep it off; jump simulation raises pathfinding CPU cost.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/CitizensDev/Citizens2/master/main/src/main/java/net/citizensnpcs/Settings.java"
+    }
+   ],
+   "tips": [
+    {
+     "text": "Measure NPC cost with a sampler such as spark; the Citizens FAQ says not to use the Spigot/Paper timings system.",
+     "source": "https://wiki.citizensnpcs.co/Frequently_Asked_Questions"
+    },
+    {
+     "text": "NPCs far from players are rarely spawned or processed, so the real cost sits in always-loaded places like a hub.",
+     "source": "https://wiki.citizensnpcs.co/Frequently_Asked_Questions"
+    }
+   ]
+  },
+  {
+   "id": "geyser",
+   "name": "Geyser",
+   "jar_names": [
+    "Geyser-Spigot"
+   ],
+   "category": "crossplay",
+   "homepage": "https://geysermc.org/",
+   "docs": "https://geysermc.org/wiki/geyser/",
+   "status": "maintained",
+   "last_release": "2026-12-21",
+   "latest_mc": "26.3",
+   "status_source": "https://download.geysermc.org/v2/projects/geyser/versions/2.12.2/builds",
+   "folia_support": true,
+   "folia_source": "https://raw.githubusercontent.com/GeyserMC/Geyser/master/bootstrap/spigot/src/main/resources/plugin.yml",
+   "lag_sources": [
+    {
+     "what": "Geyser rebuilds the Bedrock scoreboard after every scoreboard packet, which the config says can cause serious lag when a plugin sends many per second.",
+     "source": "https://raw.githubusercontent.com/GeyserMC/Geyser/master/core/src/main/java/org/geysermc/geyser/configuration/GeyserConfig.java"
+    },
+    {
+     "what": "Many custom player skulls slow down weaker Bedrock devices.",
+     "source": "https://raw.githubusercontent.com/GeyserMC/Geyser/master/core/src/main/java/org/geysermc/geyser/configuration/GeyserConfig.java"
+    },
+    {
+     "what": "Without direct connection Geyser talks to the server over a TCP connection, and the config warns that costs performance and adds latency.",
+     "source": "https://raw.githubusercontent.com/GeyserMC/Geyser/master/core/src/main/java/org/geysermc/geyser/configuration/GeyserConfig.java"
+    },
+    {
+     "what": "Higher Bedrock compression levels use more CPU in exchange for less bandwidth.",
+     "source": "https://raw.githubusercontent.com/GeyserMC/Geyser/master/core/src/main/java/org/geysermc/geyser/configuration/GeyserConfig.java"
+    }
+   ],
+   "settings": [
+    {
+     "file": "config.yml",
+     "path": "advanced.scoreboard-packet-threshold",
+     "default": 20,
+     "suggest": 10,
+     "why": "Limits Bedrock scoreboard updates to four per second sooner when a plugin spams scoreboard packets.",
+     "gameplay_impact": "low",
+     "source": "https://raw.githubusercontent.com/GeyserMC/Geyser/master/core/src/main/java/org/geysermc/geyser/configuration/GeyserConfig.java"
+    },
+    {
+     "file": "config.yml",
+     "path": "advanced.java.use-direct-connection",
+     "default": true,
+     "suggest": true,
+     "why": "Keep it on; disabling it reduces performance and increases latency.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/GeyserMC/Geyser/master/core/src/main/java/org/geysermc/geyser/configuration/GeyserConfig.java"
+    },
+    {
+     "file": "config.yml",
+     "path": "advanced.java.disable-compression",
+     "default": true,
+     "suggest": true,
+     "why": "Keep it on; there is no point compressing packets that never leave the machine (needs direct connection).",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/GeyserMC/Geyser/master/core/src/main/java/org/geysermc/geyser/configuration/GeyserConfig.java"
+    },
+    {
+     "file": "config.yml",
+     "path": "advanced.add-team-suggestions",
+     "default": true,
+     "suggest": false,
+     "why": "Turn off on servers with many scoreboard teams you don't need in command suggestions.",
+     "gameplay_impact": "low",
+     "source": "https://raw.githubusercontent.com/GeyserMC/Geyser/master/core/src/main/java/org/geysermc/geyser/configuration/GeyserConfig.java"
+    },
+    {
+     "file": "config.yml",
+     "path": "gameplay.max-visible-custom-skulls",
+     "default": 128,
+     "suggest": 64,
+     "why": "Fewer custom skulls per Bedrock player helps weaker phones and consoles (0 disables them).",
+     "gameplay_impact": "low",
+     "source": "https://raw.githubusercontent.com/GeyserMC/Geyser/master/core/src/main/java/org/geysermc/geyser/configuration/GeyserConfig.java"
+    },
+    {
+     "file": "config.yml",
+     "path": "advanced.bedrock.compression-level",
+     "default": 6,
+     "suggest": null,
+     "why": "Lower means less CPU but more bandwidth, higher the opposite; -1 disables compression.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/GeyserMC/Geyser/master/core/src/main/java/org/geysermc/geyser/configuration/GeyserConfig.java"
+    }
+   ],
+   "tips": [
+    {
+     "text": "Run Geyser as a plugin on your server or proxy rather than standalone, so it can use direct connection.",
+     "source": "https://raw.githubusercontent.com/GeyserMC/Geyser/master/core/src/main/java/org/geysermc/geyser/configuration/GeyserConfig.java"
+    },
+    {
+     "text": "Add Floodgate if Bedrock players should be able to join without a Java account.",
+     "source": "https://geysermc.org/wiki/geyser/setup/"
+    }
+   ]
+  },
+  {
+   "id": "floodgate",
+   "name": "Floodgate",
+   "jar_names": [
+    "floodgate"
+   ],
+   "category": "crossplay",
+   "homepage": "https://hangar.papermc.io/GeyserMC/Floodgate",
+   "docs": "https://geysermc.org/wiki/floodgate/",
+   "status": "maintained",
+   "last_release": "2026-12-16",
+   "latest_mc": "26.4",
+   "status_source": "https://download.geysermc.org/v2/projects/floodgate/versions/2.2.5/builds",
+   "folia_support": true,
+   "folia_source": "https://raw.githubusercontent.com/GeyserMC/Floodgate/master/spigot/src/main/resources/plugin.yml",
+   "lag_sources": [],
+   "settings": [],
+   "tips": [
+    {
+     "text": "Floodgate has no performance settings; behind BungeeCord or Velocity it only needs to be on the proxy unless backend plugins use the Floodgate API.",
+     "source": "https://geysermc.org/wiki/floodgate/setup/"
+    },
+    {
+     "text": "When Geyser runs as a plugin on the same server, it picks up Floodgate's key automatically.",
+     "source": "https://raw.githubusercontent.com/GeyserMC/Geyser/master/core/src/main/java/org/geysermc/geyser/configuration/GeyserConfig.java"
+    }
+   ]
+  },
+  {
+   "id": "discordsrv",
+   "name": "DiscordSRV",
+   "jar_names": [
+    "DiscordSRV"
+   ],
+   "category": "chat",
+   "homepage": "https://discordsrv.com/",
+   "docs": "https://docs.discordsrv.com/",
+   "status": "maintained",
+   "last_release": "2026-04-24",
+   "latest_mc": "26.3",
+   "status_source": "https://modrinth.com/plugin/discordsrv/versions",
+   "folia_support": true,
+   "folia_source": "https://raw.githubusercontent.com/DiscordSRV/DiscordSRV/master/src/main/resources/plugin.yml",
+   "lag_sources": [
+    {
+     "what": "The console channel forwards server console lines to Discord; refresh rates under 1.5 seconds get the bot rate limited.",
+     "source": "https://docs.discordsrv.com/config/"
+    },
+    {
+     "what": "Timed group-role sync can be set to process every member of the bot's Discord servers instead of only online players.",
+     "source": "https://raw.githubusercontent.com/DiscordSRV/DiscordSRV/master/src/main/resources/synchronization/en.yml"
+    },
+    {
+     "what": "Discord rate limits channel topic edits, so the topic updater has a 10 minute minimum.",
+     "source": "https://docs.discordsrv.com/config/"
+    }
+   ],
+   "settings": [
+    {
+     "file": "config.yml",
+     "path": "DiscordConsoleChannelLevels",
+     "default": [
+      "info",
+      "warn",
+      "error"
+     ],
+     "suggest": [
+      "warn",
+      "error"
+     ],
+     "why": "Sends only warnings and errors to the console channel, cutting most of the traffic.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/DiscordSRV/DiscordSRV/master/src/main/resources/config/en.yml"
+    },
+    {
+     "file": "config.yml",
+     "path": "DiscordConsoleChannelLogRefreshRateInSeconds",
+     "default": 5,
+     "suggest": 5,
+     "why": "Keep the default; below 1.5 seconds the bot gets rate limited.",
+     "gameplay_impact": "none",
+     "source": "https://docs.discordsrv.com/config/"
+    },
+    {
+     "file": "config.yml",
+     "path": "ChannelTopicUpdaterRateInMinutes",
+     "default": 10,
+     "suggest": 10,
+     "why": "10 minutes is the minimum Discord's rate limit allows.",
+     "gameplay_impact": "none",
+     "source": "https://docs.discordsrv.com/config/"
+    },
+    {
+     "file": "synchronization.yml",
+     "path": "GroupRoleSynchronizationCycleCompletely",
+     "default": false,
+     "suggest": false,
+     "why": "Keep it off so timed syncs only handle online players, not every Discord member.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/DiscordSRV/DiscordSRV/master/src/main/resources/synchronization/en.yml"
+    },
+    {
+     "file": "synchronization.yml",
+     "path": "GroupRoleSynchronizationCycleTime",
+     "default": 5,
+     "suggest": 10,
+     "why": "Runs the timed role sync less often; role changes show up a bit later.",
+     "gameplay_impact": "low",
+     "source": "https://raw.githubusercontent.com/DiscordSRV/DiscordSRV/master/src/main/resources/synchronization/en.yml"
+    }
+   ],
+   "tips": [
+    {
+     "text": "There has been no DiscordSRV 1.x release since 2026-04-24; the team is building the next major version (Ascension) in a separate repository that is still in testing.",
+     "source": "https://raw.githubusercontent.com/DiscordSRV/Ascension/main/README.md"
+    }
+   ]
+  },
+  {
+   "id": "chunky",
+   "name": "Chunky",
+   "jar_names": [
+    "Chunky"
+   ],
+   "category": "worldgen",
+   "homepage": "https://modrinth.com/plugin/chunky",
+   "docs": "https://github.com/pop4959/Chunky/wiki",
+   "status": "maintained",
+   "last_release": "2026-12-18",
+   "latest_mc": "26.4.1",
+   "status_source": "https://modrinth.com/plugin/chunky/versions",
+   "folia_support": true,
+   "folia_source": "https://raw.githubusercontent.com/pop4959/Chunky/master/bukkit/src/main/resources/plugin.yml",
+   "lag_sources": [
+    {
+     "what": "Pregeneration rapidly loads, generates and unloads chunks, so heavy CPU and memory use during a run is expected.",
+     "source": "https://github.com/pop4959/Chunky/wiki/FAQ"
+    },
+    {
+     "what": "Slowdowns, crashes and deadlocks while pregenerating are often caused by other plugins, mods or data packs, such as a map plugin rendering at the same time.",
+     "source": "https://github.com/pop4959/Chunky/wiki/FAQ"
+    },
+    {
+     "what": "Letting generated chunks tick (chunky.tickingLoadDuration) can slow the server to a crawl or crash it.",
+     "source": "https://github.com/pop4959/Chunky/wiki/System-Properties"
+    }
+   ],
+   "settings": [
+    {
+     "file": "config.yml",
+     "path": "update-interval",
+     "default": 1,
+     "suggest": 10,
+     "why": "Prints progress every 10 seconds instead of every second, keeping the console readable.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/pop4959/Chunky/master/bukkit/src/main/resources/config.yml"
+    },
+    {
+     "file": "config.yml",
+     "path": "continue-on-restart",
+     "default": false,
+     "suggest": true,
+     "why": "Resumes saved tasks after a restart, handy for long runs split over several nights.",
+     "gameplay_impact": "none",
+     "source": "https://raw.githubusercontent.com/pop4959/Chunky/master/bukkit/src/main/resources/config.yml"
+    }
+   ],
+   "tips": [
+    {
+     "text": "Pregenerate before players join; it is usually faster and has no gameplay impact.",
+     "source": "https://github.com/pop4959/Chunky/wiki/Pregeneration"
+    },
+    {
+     "text": "Start with a smaller radius such as 5000 and grow it later, because world size and generation time rise quickly with radius.",
+     "source": "https://github.com/pop4959/Chunky/wiki/Pregeneration"
+    },
+    {
+     "text": "Give the server at least 4 GB of RAM and use Aikar's flags, since pregeneration churns through memory.",
+     "source": "https://github.com/pop4959/Chunky/wiki/FAQ"
+    },
+    {
+     "text": "On Paper, raise the world generation worker threads while pregenerating (-DPaper.WorkerThreadCount=X or worker-threads in paper-global.yml), then set it back when done.",
+     "source": "https://github.com/pop4959/Chunky/wiki/FAQ"
+    },
+    {
+     "text": "Leave chunky.maxWorkingCount at 50 unless you know why; raising it can make generation unstable or crash the server.",
+     "source": "https://github.com/pop4959/Chunky/wiki/System-Properties"
+    },
+    {
+     "text": "For clean map edges, pregenerate a bit past the world border (border radius plus view distance in blocks).",
+     "source": "https://github.com/pop4959/Chunky/wiki/Map-rendering"
+    }
+   ]
+  },
+  {
+   "id": "viaversion",
+   "name": "ViaVersion",
+   "jar_names": [
+    "ViaVersion"
+   ],
+   "category": "compatibility",
+   "homepage": "https://viaversion.com/",
+   "docs": "https://docs.viaversion.com/",
+   "status": "maintained",
+   "last_release": "2026-12-16",
+   "latest_mc": "26.4",
+   "status_source": "https://modrinth.com/plugin/viaversion/versions",
+   "folia_support": true,
+   "folia_source": "https://raw.githubusercontent.com/ViaVersion/ViaVersion/master/bukkit/src/main/resources/plugin.yml",
+   "lag_sources": [
+    {
+     "what": "chunk-border-fix (off by default) raises network usage and lowers client FPS slightly.",
+     "source": "https://raw.githubusercontent.com/ViaVersion/ViaVersion/master/common/src/main/resources/assets/viaversion/config.yml"
+    },
+    {
+     "what": "item-cache (on by default) runs a constant caching task so item handling doesn't lag the server out.",
+     "source": "https://raw.githubusercontent.com/ViaVersion/ViaVersion/master/common/src/main/resources/assets/viaversion/config.yml"
+    }
+   ],
+   "settings": [],
+   "tips": [
+    {
+     "text": "ViaVersion has no real performance settings; nearly every option fixes a compatibility detail, so leave the defaults unless something looks wrong.",
+     "source": "https://raw.githubusercontent.com/ViaVersion/ViaVersion/master/common/src/main/resources/assets/viaversion/config.yml"
+    },
+    {
+     "text": "The README says ViaVersion has its best performance and state accuracy on Paper servers.",
+     "source": "https://raw.githubusercontent.com/ViaVersion/ViaVersion/master/README.md"
+    },
+    {
+     "text": "Install ViaBackwards only if clients older than the server must join, and ViaRewind only for 1.7 to 1.8 clients.",
+     "source": "https://raw.githubusercontent.com/ViaVersion/ViaVersion/master/README.md"
+    },
+    {
+     "text": "The packet limiter is on by default (kicks above 800 packets/s, or above 200/s for 4 of 7 seconds); keep it as cheap spam protection.",
+     "source": "https://raw.githubusercontent.com/ViaVersion/ViaVersion/master/common/src/main/resources/assets/viaversion/config.yml"
+    }
+   ]
+  },
+  {
+   "id": "viabackwards",
+   "name": "ViaBackwards",
+   "jar_names": [
+    "ViaBackwards"
+   ],
+   "category": "compatibility",
+   "homepage": "https://hangar.papermc.io/ViaVersion/ViaBackwards",
+   "docs": "https://docs.viaversion.com/",
+   "status": "maintained",
+   "last_release": "2026-12-16",
+   "latest_mc": "26.4.1",
+   "status_source": "https://modrinth.com/plugin/viabackwards/versions",
+   "folia_support": true,
+   "folia_source": "https://raw.githubusercontent.com/ViaVersion/ViaBackwards/master/bukkit/src/main/resources/plugin.yml",
+   "lag_sources": [],
+   "settings": [],
+   "tips": [
+    {
+     "text": "ViaBackwards lets older clients join a newer server and needs ViaVersion; it has no performance settings, so only install it if you need older clients.",
+     "source": "https://raw.githubusercontent.com/ViaVersion/ViaBackwards/master/README.md"
+    }
+   ]
+  },
+  {
+   "id": "viarewind",
+   "name": "ViaRewind",
+   "jar_names": [
+    "ViaRewind"
+   ],
+   "category": "compatibility",
+   "homepage": "https://hangar.papermc.io/ViaVersion/ViaRewind",
+   "docs": "https://docs.viaversion.com/",
+   "status": "maintained",
+   "last_release": "2026-12-11",
+   "latest_mc": "26.4",
+   "status_source": "https://modrinth.com/plugin/viarewind/versions",
+   "folia_support": true,
+   "folia_source": "https://raw.githubusercontent.com/ViaVersion/ViaRewind/master/bukkit/src/main/resources/plugin.yml",
+   "lag_sources": [],
+   "settings": [],
+   "tips": [
+    {
+     "text": "ViaRewind adds 1.7 and 1.8 clients on top of ViaVersion and ViaBackwards (both required); it has no performance settings, so skip it if you don't need those clients.",
+     "source": "https://raw.githubusercontent.com/ViaVersion/ViaRewind/master/README.md"
+    }
+   ]
+  }
+ ]
+}

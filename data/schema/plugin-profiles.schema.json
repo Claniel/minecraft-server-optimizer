@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claniel.github.io/minecraft-server-optimization/data/schema/plugin-profiles.schema.json",
+  "title": "Performance profiles of popular Minecraft server plugins",
+  "description": "Known lag sources and helpful settings per plugin, each with a link to the plugin's own docs or default config. Match a server's plugins by the names in jar_names (the name in plugin.yml, as /plugins prints it).",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "plugins"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "about": {
+      "type": "string"
+    },
+    "updated": {
+      "type": "string"
+    },
+    "plugins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "jar_names",
+          "category",
+          "homepage",
+          "docs",
+          "status",
+          "lag_sources",
+          "settings",
+          "tips"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "jar_names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "category": {
+            "enum": [
+              "protection",
+              "logging",
+              "map",
+              "rpg",
+              "economy",
+              "items",
+              "mobs",
+              "permissions",
+              "essentials",
+              "npc",
+              "crossplay",
+              "chat",
+              "worldgen",
+              "compatibility"
+            ]
+          },
+          "homepage": {
+            "type": "string",
+            "format": "uri"
+          },
+          "docs": {
+            "type": "string",
+            "format": "uri"
+          },
+          "status": {
+            "enum": [
+              "maintained",
+              "unmaintained",
+              "unknown"
+            ]
+          },
+          "last_release": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "latest_mc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "folia_support": {
+            "enum": [
+              true,
+              false,
+              "unknown"
+            ]
+          },
+          "folia_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "replaced_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lag_sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "what",
+                "source"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "what": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "settings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "file",
+                "path",
+                "why",
+                "gameplay_impact",
+                "source"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "file": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "default": {},
+                "suggest": {},
+                "why": {
+                  "type": "string"
+                },
+                "gameplay_impact": {
+                  "enum": [
+                    "none",
+                    "low",
+                    "medium",
+                    "high"
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "tips": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "text",
+                "source"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "homepage": {
+      "type": "string",
+      "format": "uri"
+    },
+    "license": {
+      "type": "string"
+    }
+  }
+}

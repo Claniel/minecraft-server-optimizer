@@ -1,0 +1,1502 @@
+{
+ "schema_version": 1,
+ "about": "Machine readable settings advice for Minecraft Java servers. Each entry names the file and YAML path, the default, a suggested value or range, how much it changes gameplay, the primary sources, and (filled in by tools/render_results.py) what our benchmarks measured. Profiles: survival, smp, minigames, farms.",
+ "homepage": "https://claniel.github.io/minecraft-server-optimization/",
+ "license": "MIT",
+ "benchmarks": "https://raw.githubusercontent.com/Claniel/minecraft-server-optimization/main/results/latest/summary.json",
+ "benchmarks_generated_at": null,
+ "settings": [
+  {
+   "id": "view-distance",
+   "file": "server.properties",
+   "path": "view-distance",
+   "software": [
+    "vanilla",
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf",
+    "folia"
+   ],
+   "type": "int",
+   "default": 10,
+   "recommended": {
+    "min": 6,
+    "max": 10,
+    "value": 8,
+    "text": "8 (6 on small hosts)"
+   },
+   "by_players": [
+    {
+     "max": 20,
+     "value": 10
+    },
+    {
+     "max": 60,
+     "value": 8
+    },
+    {
+     "max": 1000000,
+     "value": 6
+    }
+   ],
+   "gameplay_impact": "medium",
+   "summary": "How many chunks around each player the server loads and sends. Cost grows with the square of the radius, mostly in chunk loading, generation and network.",
+   "page": "config/server-properties",
+   "measured_by": [
+    {
+     "group": "view-distance",
+     "variant": "vd6"
+    },
+    {
+     "group": "view-distance",
+     "variant": "vd8"
+    },
+    {
+     "group": "view-distance",
+     "variant": "vd12"
+    },
+    {
+     "group": "view-distance",
+     "variant": "vd16"
+    }
+   ],
+   "sources": [
+    "https://minecraft.wiki/w/Server.properties",
+    "https://docs.papermc.io/paper/reference/server-properties/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "simulation-distance",
+   "file": "server.properties",
+   "path": "simulation-distance",
+   "software": [
+    "vanilla",
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf",
+    "folia"
+   ],
+   "type": "int",
+   "default": 10,
+   "recommended": {
+    "min": 4,
+    "max": 8,
+    "value": 6,
+    "text": "5 to 6"
+   },
+   "by_playstyle": {
+    "survival": 6,
+    "smp": 6,
+    "minigames": 4,
+    "farms": 8
+   },
+   "gameplay_impact": "medium",
+   "summary": "Radius in chunks where entities, crops, redstone and random ticks run. Farms outside it stop working while no player is near.",
+   "page": "config/server-properties",
+   "measured_by": [
+    {
+     "group": "simulation-distance",
+     "variant": "sd8"
+    },
+    {
+     "group": "simulation-distance",
+     "variant": "sd6"
+    },
+    {
+     "group": "simulation-distance",
+     "variant": "sd4"
+    }
+   ],
+   "sources": [
+    "https://minecraft.wiki/w/Simulation_distance",
+    "https://docs.papermc.io/paper/reference/server-properties/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "entity-broadcast-range-percentage",
+   "file": "server.properties",
+   "path": "entity-broadcast-range-percentage",
+   "software": [
+    "vanilla",
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf",
+    "folia"
+   ],
+   "type": "int",
+   "default": 100,
+   "recommended": {
+    "min": 50,
+    "max": 100,
+    "value": 100,
+    "text": "100, lower only if bandwidth is the problem"
+   },
+   "gameplay_impact": "low",
+   "summary": "Scales how far away entities are sent to players, as a percentage of the normal tracking distance.",
+   "page": "config/server-properties",
+   "measured_by": [
+    {
+     "group": "entity-tracking",
+     "variant": "broadcast50"
+    }
+   ],
+   "sources": [
+    "https://minecraft.wiki/w/Server.properties"
+   ],
+   "measured": []
+  },
+  {
+   "id": "network-compression-threshold",
+   "file": "server.properties",
+   "path": "network-compression-threshold",
+   "software": [
+    "vanilla",
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf",
+    "folia"
+   ],
+   "type": "int",
+   "default": 256,
+   "recommended": {
+    "value": 256,
+    "text": "256; -1 on a backend behind a proxy on the same machine"
+   },
+   "gameplay_impact": "none",
+   "summary": "Packets larger than this many bytes are compressed. Compression costs CPU and saves bandwidth.",
+   "page": "config/server-properties",
+   "measured_by": [],
+   "sources": [
+    "https://minecraft.wiki/w/Server.properties",
+    "https://docs.papermc.io/velocity/tuning/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "sync-chunk-writes",
+   "file": "server.properties",
+   "path": "sync-chunk-writes",
+   "software": [
+    "vanilla",
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf",
+    "folia"
+   ],
+   "type": "bool",
+   "default": true,
+   "recommended": {
+    "value": true,
+    "text": "true (keep)"
+   },
+   "gameplay_impact": "none",
+   "summary": "Writes region files synchronously. Turning it off saves a little time but risks corrupted chunks after a crash.",
+   "page": "config/server-properties",
+   "measured_by": [],
+   "sources": [
+    "https://minecraft.wiki/w/Server.properties"
+   ],
+   "measured": []
+  },
+  {
+   "id": "spawn-limits-monsters",
+   "file": "bukkit.yml",
+   "path": "spawn-limits.monsters",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 70,
+   "recommended": {
+    "min": 30,
+    "max": 70,
+    "value": 50,
+    "text": "50"
+   },
+   "by_playstyle": {
+    "survival": 50,
+    "smp": 50,
+    "minigames": 20,
+    "farms": 50
+   },
+   "gameplay_impact": "medium",
+   "summary": "Mob cap for hostile mobs. Lower means fewer mobs to tick and path find, and fewer drops from mob farms.",
+   "page": "config/bukkit-yml",
+   "measured_by": [
+    {
+     "group": "mob-spawning",
+     "variant": "limits"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/bukkit-configuration/",
+    "https://minecraft.wiki/w/Mob_spawning"
+   ],
+   "measured": []
+  },
+  {
+   "id": "spawn-limits-animals",
+   "file": "bukkit.yml",
+   "path": "spawn-limits.animals",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 10,
+   "recommended": {
+    "min": 5,
+    "max": 10,
+    "value": 8,
+    "text": "8"
+   },
+   "gameplay_impact": "low",
+   "summary": "Mob cap for passive animals that spawn naturally.",
+   "page": "config/bukkit-yml",
+   "measured_by": [
+    {
+     "group": "mob-spawning",
+     "variant": "limits"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/bukkit-configuration/",
+    "https://minecraft.wiki/w/Mob_spawning"
+   ],
+   "measured": []
+  },
+  {
+   "id": "spawn-limits-ambient",
+   "file": "bukkit.yml",
+   "path": "spawn-limits.ambient",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 15,
+   "recommended": {
+    "min": 1,
+    "max": 15,
+    "value": 1,
+    "text": "1 to 5 (bats)"
+   },
+   "gameplay_impact": "none",
+   "summary": "Mob cap for bats. They have no gameplay use but still tick and fly around in caves.",
+   "page": "config/bukkit-yml",
+   "measured_by": [
+    {
+     "group": "mob-spawning",
+     "variant": "limits"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/bukkit-configuration/",
+    "https://minecraft.wiki/w/Mob_spawning"
+   ],
+   "measured": []
+  },
+  {
+   "id": "spawn-limits-water-ambient",
+   "file": "bukkit.yml",
+   "path": "spawn-limits.water-ambient",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 20,
+   "recommended": {
+    "min": 3,
+    "max": 20,
+    "value": 5,
+    "text": "3 to 5 (fish)"
+   },
+   "gameplay_impact": "low",
+   "summary": "Mob cap for fish. Oceans fill up with fish that nobody looks at.",
+   "page": "config/bukkit-yml",
+   "measured_by": [
+    {
+     "group": "mob-spawning",
+     "variant": "limits"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/bukkit-configuration/",
+    "https://minecraft.wiki/w/Mob_spawning"
+   ],
+   "measured": []
+  },
+  {
+   "id": "ticks-per-monster-spawns",
+   "file": "bukkit.yml",
+   "path": "ticks-per.monster-spawns",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 1,
+   "recommended": {
+    "min": 1,
+    "max": 10,
+    "value": 5,
+    "text": "2 to 10"
+   },
+   "gameplay_impact": "medium",
+   "summary": "How often (in ticks) the server tries to spawn hostile mobs. Higher numbers mean fewer spawn attempts per second.",
+   "page": "config/bukkit-yml",
+   "measured_by": [
+    {
+     "group": "mob-spawning",
+     "variant": "ticks10"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/bukkit-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "chunk-gc-period",
+   "file": "bukkit.yml",
+   "path": "chunk-gc.period-in-ticks",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 600,
+   "recommended": {
+    "value": 600,
+    "text": "keep the default"
+   },
+   "gameplay_impact": "none",
+   "summary": "How often unused chunks are unloaded. The default is fine; very low values cause chunks to load and unload over and over.",
+   "page": "config/bukkit-yml",
+   "measured_by": [],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/bukkit-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "connection-throttle",
+   "file": "bukkit.yml",
+   "path": "settings.connection-throttle",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 4000,
+   "recommended": {
+    "value": 4000,
+    "text": "4000, or -1 behind a proxy (the proxy throttles)"
+   },
+   "gameplay_impact": "none",
+   "summary": "Milliseconds a single address must wait between connection attempts. Behind Velocity every player comes from the proxy address.",
+   "page": "config/bukkit-yml",
+   "measured_by": [],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/bukkit-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "activation-range-animals",
+   "file": "spigot.yml",
+   "path": "world-settings.default.entity-activation-range.animals",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 32,
+   "recommended": {
+    "min": 16,
+    "max": 32,
+    "value": 16,
+    "text": "16 to 24"
+   },
+   "by_playstyle": {
+    "survival": 16,
+    "smp": 16,
+    "minigames": 16,
+    "farms": 24
+   },
+   "gameplay_impact": "medium",
+   "summary": "Animals farther than this many blocks from any player only tick now and then. Breeding and growing slow down outside the range.",
+   "page": "config/spigot-yml",
+   "measured_by": [
+    {
+     "group": "entity-activation",
+     "variant": "moderate"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/spigot-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "activation-range-monsters",
+   "file": "spigot.yml",
+   "path": "world-settings.default.entity-activation-range.monsters",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 32,
+   "recommended": {
+    "min": 16,
+    "max": 32,
+    "value": 24,
+    "text": "24"
+   },
+   "gameplay_impact": "medium",
+   "summary": "Same as above for hostile mobs. Mob farms that rely on mobs walking far from the player get slower.",
+   "page": "config/spigot-yml",
+   "measured_by": [
+    {
+     "group": "entity-activation",
+     "variant": "moderate"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/spigot-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "activation-range-villagers",
+   "file": "spigot.yml",
+   "path": "world-settings.default.entity-activation-range.villagers",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 32,
+   "recommended": {
+    "min": 16,
+    "max": 32,
+    "value": 16,
+    "text": "16 to 24"
+   },
+   "gameplay_impact": "medium",
+   "summary": "Activation range for villagers, which have the most expensive AI in the game (job sites, beds, gossip, panic).",
+   "page": "config/spigot-yml",
+   "measured_by": [
+    {
+     "group": "entity-activation",
+     "variant": "moderate"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/spigot-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "activation-range-misc",
+   "file": "spigot.yml",
+   "path": "world-settings.default.entity-activation-range.misc",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 16,
+   "recommended": {
+    "min": 8,
+    "max": 16,
+    "value": 12,
+    "text": "8 to 12"
+   },
+   "gameplay_impact": "low",
+   "summary": "Activation range for miscellaneous entities.",
+   "page": "config/spigot-yml",
+   "measured_by": [
+    {
+     "group": "entity-activation",
+     "variant": "moderate"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/spigot-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "tick-inactive-villagers",
+   "file": "spigot.yml",
+   "path": "world-settings.default.entity-activation-range.tick-inactive-villagers",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "bool",
+   "default": true,
+   "recommended": {
+    "value": false,
+    "text": "false, unless players rely on far away villager farms"
+   },
+   "by_playstyle": {
+    "survival": false,
+    "smp": false,
+    "minigames": false,
+    "farms": true
+   },
+   "gameplay_impact": "medium",
+   "summary": "Whether villagers outside the activation range keep ticking normally. True keeps iron farms and breeders working when players are far.",
+   "page": "config/spigot-yml",
+   "measured_by": [
+    {
+     "group": "entity-activation",
+     "variant": "moderate-villagers"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/spigot-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "tracking-range-players",
+   "file": "spigot.yml",
+   "path": "world-settings.default.entity-tracking-range.players",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 128,
+   "recommended": {
+    "min": 48,
+    "max": 128,
+    "value": 128,
+    "text": "keep 128 for PvP servers, 64 elsewhere"
+   },
+   "gameplay_impact": "low",
+   "summary": "Distance in blocks at which other players become visible. PvP players notice short ranges.",
+   "page": "config/spigot-yml",
+   "measured_by": [
+    {
+     "group": "entity-tracking",
+     "variant": "reduced"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/spigot-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "tracking-range-animals",
+   "file": "spigot.yml",
+   "path": "world-settings.default.entity-tracking-range.animals",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 96,
+   "recommended": {
+    "min": 48,
+    "max": 96,
+    "value": 64,
+    "text": "48 to 64"
+   },
+   "gameplay_impact": "low",
+   "summary": "Distance at which animals are sent to players. Shorter ranges send fewer entity packets.",
+   "page": "config/spigot-yml",
+   "measured_by": [
+    {
+     "group": "entity-tracking",
+     "variant": "reduced"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/spigot-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "tracking-range-monsters",
+   "file": "spigot.yml",
+   "path": "world-settings.default.entity-tracking-range.monsters",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 96,
+   "recommended": {
+    "min": 48,
+    "max": 96,
+    "value": 64,
+    "text": "48 to 64"
+   },
+   "gameplay_impact": "low",
+   "summary": "Distance at which hostile mobs are sent to players.",
+   "page": "config/spigot-yml",
+   "measured_by": [
+    {
+     "group": "entity-tracking",
+     "variant": "reduced"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/spigot-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "merge-radius-item",
+   "file": "spigot.yml",
+   "path": "world-settings.default.merge-radius.item",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "float",
+   "default": 0.5,
+   "recommended": {
+    "min": 0.5,
+    "max": 4.0,
+    "value": 2.5,
+    "text": "2.5"
+   },
+   "by_playstyle": {
+    "survival": 2.5,
+    "smp": 2.5,
+    "minigames": 2.5,
+    "farms": 3.5
+   },
+   "gameplay_impact": "low",
+   "summary": "Dropped items of the same kind within this many blocks merge into one stack entity. Fewer entities on the ground.",
+   "page": "config/spigot-yml",
+   "measured_by": [
+    {
+     "group": "merge-radius",
+     "variant": "r25"
+    },
+    {
+     "group": "merge-radius",
+     "variant": "r4"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/spigot-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "merge-radius-exp",
+   "file": "spigot.yml",
+   "path": "world-settings.default.merge-radius.exp",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "float",
+   "default": -1.0,
+   "recommended": {
+    "min": -1.0,
+    "max": 6.0,
+    "value": 3.0,
+    "text": "3"
+   },
+   "gameplay_impact": "low",
+   "summary": "Experience orbs within this many blocks combine when they spawn. 0 or less turns this merging off.",
+   "page": "config/spigot-yml",
+   "measured_by": [
+    {
+     "group": "merge-radius",
+     "variant": "r25"
+    },
+    {
+     "group": "merge-radius",
+     "variant": "r4"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/spigot-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "mob-spawn-range",
+   "file": "spigot.yml",
+   "path": "world-settings.default.mob-spawn-range",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 8,
+   "recommended": {
+    "min": 3,
+    "max": 8,
+    "value": 6,
+    "text": "at or below your simulation distance"
+   },
+   "gameplay_impact": "low",
+   "summary": "Radius in chunks around players where mobs may spawn. Keep it no larger than the simulation distance so mobs do not spawn where they cannot tick.",
+   "page": "config/spigot-yml",
+   "measured_by": [],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/spigot-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "hopper-transfer",
+   "file": "spigot.yml",
+   "path": "world-settings.default.ticks-per.hopper-transfer",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 8,
+   "recommended": {
+    "value": 8,
+    "text": "keep 8; other values change hopper speed"
+   },
+   "gameplay_impact": "high",
+   "summary": "Ticks a hopper waits between moving items. 8 is the vanilla speed; changing it breaks item sorters and timed contraptions.",
+   "page": "config/spigot-yml",
+   "measured_by": [],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/spigot-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "hopper-check",
+   "file": "spigot.yml",
+   "path": "world-settings.default.ticks-per.hopper-check",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 1,
+   "recommended": {
+    "value": 1,
+    "text": "see the measured effect before changing"
+   },
+   "gameplay_impact": "medium",
+   "summary": "How often, in ticks, a hopper looks for items above it or in the container above it to pull in.",
+   "page": "config/spigot-yml",
+   "measured_by": [
+    {
+     "group": "hoppers",
+     "variant": "check8"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/spigot-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "nerf-spawner-mobs",
+   "file": "spigot.yml",
+   "path": "world-settings.default.nerf-spawner-mobs",
+   "software": [
+    "spigot",
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "bool",
+   "default": false,
+   "recommended": {
+    "value": false,
+    "text": "true only if players abuse spawner farms"
+   },
+   "gameplay_impact": "high",
+   "summary": "Mobs from spawners get no AI. Cheap to tick, but they stop moving, which breaks many spawner farms.",
+   "page": "config/spigot-yml",
+   "measured_by": [],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/spigot-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "chunk-send-rate",
+   "file": "config/paper-global.yml",
+   "path": "chunk-loading-basic.player-max-chunk-send-rate",
+   "software": [
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "float",
+   "default": 75.0,
+   "recommended": {
+    "value": 75.0,
+    "text": "keep the default; lower only to save upload bandwidth"
+   },
+   "gameplay_impact": "low",
+   "summary": "Chunks per second sent to each player.",
+   "page": "config/paper-global-yml",
+   "measured_by": [],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/global-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "chunk-generate-rate",
+   "file": "config/paper-global.yml",
+   "path": "chunk-loading-basic.player-max-chunk-generate-rate",
+   "software": [
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "float",
+   "default": -1.0,
+   "recommended": {
+    "value": -1.0,
+    "text": "-1; pregenerate the world instead of capping"
+   },
+   "gameplay_impact": "medium",
+   "summary": "Caps how many new chunks per second each player may cause to generate. A cap makes exploring players see missing terrain.",
+   "page": "config/paper-global-yml",
+   "measured_by": [],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/global-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "chunk-system-worker-threads",
+   "file": "config/paper-global.yml",
+   "path": "chunk-system.worker-threads",
+   "software": [
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": -1,
+   "recommended": {
+    "value": -1,
+    "text": "-1 (automatic)"
+   },
+   "gameplay_impact": "none",
+   "summary": "Threads for chunk generation and loading. Automatic sizing is right for almost everyone.",
+   "page": "config/paper-global-yml",
+   "measured_by": [],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/global-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "max-entity-collisions",
+   "file": "config/paper-world-defaults.yml",
+   "path": "collisions.max-entity-collisions",
+   "software": [
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 8,
+   "recommended": {
+    "min": 2,
+    "max": 8,
+    "value": 4,
+    "text": "2 to 4 on farm heavy servers"
+   },
+   "by_playstyle": {
+    "survival": 8,
+    "smp": 4,
+    "minigames": 8,
+    "farms": 2
+   },
+   "gameplay_impact": "low",
+   "summary": "How many other entities one entity may collide with per tick. Matters in crowded pens and mob grinders.",
+   "page": "config/paper-world-defaults-yml",
+   "measured_by": [
+    {
+     "group": "entity-activation",
+     "variant": "collisions2"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/world-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "despawn-ranges-monster",
+   "file": "config/paper-world-defaults.yml",
+   "path": "entities.spawning.despawn-ranges.monster",
+   "software": [
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "map",
+   "default": {
+    "soft": "default",
+    "hard": "default"
+   },
+   "recommended": {
+    "value": {
+     "soft": 28,
+     "hard": 96
+    },
+    "text": "soft 28, hard 96"
+   },
+   "gameplay_impact": "low",
+   "summary": "Monsters farther than the hard range from every player despawn at once; between soft and hard they despawn at random. default means the vanilla 128 and 32.",
+   "page": "config/paper-world-defaults-yml",
+   "measured_by": [
+    {
+     "group": "mob-spawning",
+     "variant": "despawn"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/world-configuration/",
+    "https://minecraft.wiki/w/Mob_spawning"
+   ],
+   "measured": []
+  },
+  {
+   "id": "redstone-implementation",
+   "file": "config/paper-world-defaults.yml",
+   "path": "misc.redstone-implementation",
+   "software": [
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "enum",
+   "values": [
+    "VANILLA",
+    "EIGENCRAFT",
+    "ALTERNATE_CURRENT"
+   ],
+   "default": "VANILLA",
+   "recommended": {
+    "value": "ALTERNATE_CURRENT",
+    "text": "ALTERNATE_CURRENT, after testing your contraptions"
+   },
+   "by_playstyle": {
+    "survival": "ALTERNATE_CURRENT",
+    "smp": "ALTERNATE_CURRENT",
+    "minigames": "ALTERNATE_CURRENT",
+    "farms": "VANILLA"
+   },
+   "gameplay_impact": "medium",
+   "summary": "Algorithm for redstone dust power updates. The alternatives are much cheaper on big dust lines but update blocks in a different order, which can break timing sensitive builds.",
+   "page": "config/paper-world-defaults-yml",
+   "measured_by": [
+    {
+     "group": "redstone",
+     "variant": "eigencraft"
+    },
+    {
+     "group": "redstone",
+     "variant": "alternate"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/world-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "optimize-explosions",
+   "file": "config/paper-world-defaults.yml",
+   "path": "environment.optimize-explosions",
+   "software": [
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "bool",
+   "default": false,
+   "recommended": {
+    "value": true,
+    "text": "true"
+   },
+   "gameplay_impact": "none",
+   "summary": "Caches entity lookups during an explosion instead of recalculating them throughout. Helps TNT cannons, creeper farms and wither fights.",
+   "page": "config/paper-world-defaults-yml",
+   "measured_by": [
+    {
+     "group": "explosions",
+     "variant": "optimized"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/world-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "hopper-disable-move-event",
+   "file": "config/paper-world-defaults.yml",
+   "path": "hopper.disable-move-event",
+   "software": [
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "bool",
+   "default": false,
+   "recommended": {
+    "value": false,
+    "text": "true only if no plugin needs InventoryMoveItemEvent"
+   },
+   "gameplay_impact": "none",
+   "summary": "Stops firing InventoryMoveItemEvent for hoppers. The PaperMC docs say it dramatically improves hopper performance but breaks protection plugins that use the event to stop hoppers pulling from locked chests.",
+   "page": "config/paper-world-defaults-yml",
+   "measured_by": [
+    {
+     "group": "hoppers",
+     "variant": "listener"
+    },
+    {
+     "group": "hoppers",
+     "variant": "listener-disable"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/world-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "hopper-ignore-occluding-blocks",
+   "file": "config/paper-world-defaults.yml",
+   "path": "hopper.ignore-occluding-blocks",
+   "software": [
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "bool",
+   "default": false,
+   "recommended": {
+    "value": false,
+    "text": "see the measured effect"
+   },
+   "gameplay_impact": "low",
+   "summary": "Hoppers ignore containers inside solid blocks, such as a hopper minecart inside a sand block. Rarely used by builds.",
+   "page": "config/paper-world-defaults-yml",
+   "measured_by": [
+    {
+     "group": "hoppers",
+     "variant": "occluding"
+    }
+   ],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/world-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "entity-per-chunk-save-limit",
+   "file": "config/paper-world-defaults.yml",
+   "path": "chunks.entity-per-chunk-save-limit",
+   "software": [
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "map",
+   "default": {
+    "arrow": -1,
+    "ender_pearl": -1,
+    "experience_orb": -1,
+    "fireball": -1,
+    "small_fireball": -1,
+    "snowball": -1
+   },
+   "recommended": {
+    "value": {
+     "arrow": 16,
+     "ender_pearl": 8,
+     "experience_orb": 16,
+     "fireball": 8,
+     "small_fireball": 8,
+     "snowball": 8
+    },
+    "text": "arrow 16, experience_orb 16, the others 8"
+   },
+   "gameplay_impact": "low",
+   "summary": "Caps how many entities of a type a chunk saves. Prevents chunks that hold thousands of arrows or orbs and lag every time they load.",
+   "page": "config/paper-world-defaults-yml",
+   "measured_by": [],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/world-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "treasure-maps-villager-trade",
+   "file": "config/paper-world-defaults.yml",
+   "path": "environment.treasure-maps.find-already-discovered.villager-trade",
+   "software": [
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "bool",
+   "default": false,
+   "recommended": {
+    "value": true,
+    "text": "true (and loot-tables: true)"
+   },
+   "gameplay_impact": "low",
+   "summary": "When false, a cartographer trade searches the world for a structure nobody has found yet, which can load and generate many chunks on old worlds.",
+   "page": "config/paper-world-defaults-yml",
+   "measured_by": [],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/world-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "armor-stands-tick",
+   "file": "config/paper-world-defaults.yml",
+   "path": "entities.armor-stands.tick",
+   "software": [
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "bool",
+   "default": true,
+   "recommended": {
+    "value": true,
+    "text": "false if you have many decorative armor stands"
+   },
+   "gameplay_impact": "low",
+   "summary": "Whether armor stands tick. Decorative stands do not need to; contraptions that push stands with pistons or water do.",
+   "page": "config/paper-world-defaults-yml",
+   "measured_by": [],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/world-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "update-pathfinding-on-block-update",
+   "file": "config/paper-world-defaults.yml",
+   "path": "misc.update-pathfinding-on-block-update",
+   "software": [
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "bool",
+   "default": true,
+   "recommended": {
+    "value": false,
+    "text": "false; the PaperMC docs say the gameplay effect is barely noticeable"
+   },
+   "gameplay_impact": "low",
+   "summary": "Recalculates mob paths when a nearby block changes. The PaperMC docs say turning it off can improve performance significantly with almost no noticeable effect on game mechanics.",
+   "page": "config/paper-world-defaults-yml",
+   "measured_by": [],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/world-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "grass-spread",
+   "file": "config/paper-world-defaults.yml",
+   "path": "tick-rates.grass-spread",
+   "software": [
+    "paper",
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 1,
+   "recommended": {
+    "value": 4,
+    "text": "2 to 4"
+   },
+   "gameplay_impact": "low",
+   "summary": "Ticks between grass and mycelium spread checks. Grass spreads a little slower with higher values.",
+   "page": "config/paper-world-defaults-yml",
+   "measured_by": [],
+   "sources": [
+    "https://docs.papermc.io/paper/reference/world-configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "purpur-villager-lobotomize",
+   "file": "purpur.yml",
+   "path": "world-settings.default.mobs.villager.lobotomize.enabled",
+   "software": [
+    "purpur",
+    "leaf"
+   ],
+   "type": "bool",
+   "default": false,
+   "recommended": {
+    "value": true,
+    "text": "true on servers with trading halls"
+   },
+   "gameplay_impact": "low",
+   "summary": "Villagers that cannot move (stuck in a trading cell) stop running most of their AI. Trading still works.",
+   "page": "config/purpur-yml",
+   "measured_by": [],
+   "sources": [
+    "https://purpurmc.org/docs/purpur/configuration/",
+    "https://github.com/PurpurMC/Purpur/blob/ver/26.3/purpur-server/src/main/java/org/purpurmc/purpur/PurpurWorldConfig.java"
+   ],
+   "measured": []
+  },
+  {
+   "id": "purpur-villager-search-radius",
+   "file": "purpur.yml",
+   "path": "world-settings.default.mobs.villager.search-radius.acquire-poi",
+   "software": [
+    "purpur",
+    "leaf"
+   ],
+   "type": "int",
+   "default": 48,
+   "recommended": {
+    "min": 16,
+    "max": 48,
+    "value": 16,
+    "text": "16 to 32"
+   },
+   "gameplay_impact": "low",
+   "summary": "How far villagers search for job sites and beds. Smaller radius, cheaper searches.",
+   "page": "config/purpur-yml",
+   "measured_by": [],
+   "sources": [
+    "https://purpurmc.org/docs/purpur/configuration/",
+    "https://github.com/PurpurMC/Purpur/blob/ver/26.3/purpur-server/src/main/java/org/purpurmc/purpur/PurpurWorldConfig.java"
+   ],
+   "measured": []
+  },
+  {
+   "id": "purpur-dolphin-treasure",
+   "file": "purpur.yml",
+   "path": "world-settings.default.mobs.dolphin.disable-treasure-searching",
+   "software": [
+    "purpur",
+    "leaf"
+   ],
+   "type": "bool",
+   "default": false,
+   "recommended": {
+    "value": true,
+    "text": "true"
+   },
+   "gameplay_impact": "low",
+   "summary": "Dolphins stop leading players to treasure, a search that can hit unloaded chunks.",
+   "page": "config/purpur-yml",
+   "measured_by": [],
+   "sources": [
+    "https://purpurmc.org/docs/purpur/configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "purpur-zombie-aggressive-lagging",
+   "file": "purpur.yml",
+   "path": "world-settings.default.mobs.zombie.aggressive-towards-villager-when-lagging",
+   "software": [
+    "purpur",
+    "leaf"
+   ],
+   "type": "bool",
+   "default": true,
+   "recommended": {
+    "value": false,
+    "text": "false"
+   },
+   "gameplay_impact": "low",
+   "summary": "When the server is below the lagging threshold, zombies stop hunting villagers (a long path search).",
+   "page": "config/purpur-yml",
+   "measured_by": [],
+   "sources": [
+    "https://purpurmc.org/docs/purpur/configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "purpur-idle-tick-nearby",
+   "file": "purpur.yml",
+   "path": "world-settings.default.gameplay-mechanics.player.idle-timeout.tick-nearby-entities",
+   "software": [
+    "purpur",
+    "leaf"
+   ],
+   "type": "bool",
+   "default": true,
+   "recommended": {
+    "value": true,
+    "text": "false only if AFK farming is not allowed"
+   },
+   "gameplay_impact": "high",
+   "summary": "When false, entities near AFK players do not tick. Stops AFK farms, which is a rule decision more than a tuning one.",
+   "page": "config/purpur-yml",
+   "measured_by": [],
+   "sources": [
+    "https://purpurmc.org/docs/purpur/configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "purpur-alternate-keepalive",
+   "file": "purpur.yml",
+   "path": "settings.use-alternate-keepalive",
+   "software": [
+    "purpur",
+    "leaf"
+   ],
+   "type": "bool",
+   "default": false,
+   "recommended": {
+    "value": true,
+    "text": "true if players with unstable connections time out"
+   },
+   "gameplay_impact": "none",
+   "summary": "Sends a keepalive every second and only kicks after 30 seconds without any answer. Helps players on bad connections, not the tick time.",
+   "page": "config/purpur-yml",
+   "measured_by": [],
+   "sources": [
+    "https://purpurmc.org/docs/purpur/configuration/"
+   ],
+   "measured": []
+  },
+  {
+   "id": "leaf-async-pathfinding",
+   "file": "config/leaf-global.yml",
+   "path": "async.async-pathfinding.enabled",
+   "software": [
+    "leaf"
+   ],
+   "type": "bool",
+   "default": false,
+   "recommended": {
+    "value": true,
+    "text": "worth testing on mob heavy servers; off by default"
+   },
+   "gameplay_impact": "low",
+   "summary": "Runs mob path searches on other threads.",
+   "page": "config/leaf-yml",
+   "measured_by": [],
+   "sources": [
+    "https://www.leafmc.one/en/docs/config/leaf-global"
+   ],
+   "measured": []
+  },
+  {
+   "id": "leaf-async-entity-tracker",
+   "file": "config/leaf-global.yml",
+   "path": "async.async-entity-tracker.enabled",
+   "software": [
+    "leaf"
+   ],
+   "type": "bool",
+   "default": false,
+   "recommended": {
+    "value": false,
+    "text": "Leaf marks it experimental; test before enabling"
+   },
+   "gameplay_impact": "low",
+   "summary": "Moves entity tracking work (who sees which entity) off the main thread.",
+   "page": "config/leaf-yml",
+   "measured_by": [],
+   "sources": [
+    "https://www.leafmc.one/en/docs/config/leaf-global"
+   ],
+   "measured": []
+  },
+  {
+   "id": "leaf-dab",
+   "file": "config/leaf-global.yml",
+   "path": "performance.dab.enabled",
+   "software": [
+    "leaf"
+   ],
+   "type": "bool",
+   "default": false,
+   "recommended": {
+    "value": false,
+    "text": "try it on mob heavy servers, watch mob behaviour"
+   },
+   "gameplay_impact": "medium",
+   "summary": "Dynamic activation of brain: mobs far from players think less often. Mobs at a distance react more slowly.",
+   "page": "config/leaf-yml",
+   "measured_by": [],
+   "sources": [
+    "https://www.leafmc.one/en/docs/config/leaf-global"
+   ],
+   "measured": []
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+# This is the main configuration file for Purpur.
+# As you can see, there's tons to configure. Some options may impact gameplay, so use
+# with caution, and make sure you know what each option does before configuring.
+#
+# Website: https://purpurmc.org/
+
+verbose: false
+config-version: 44
+settings:
+  use-alternate-keepalive: false
+  startup-commands: []
+world-settings:
+  default:
+    gameplay-mechanics:
+      player:
+        idle-timeout:
+          kick-if-idle: true
+          tick-nearby-entities: true
+    mobs:
+      dolphin:
+        disable-treasure-searching: false
+      villager:
+        lobotomize:
+          enabled: false
+          check-interval: 100
+        search-radius:
+          acquire-poi: 48
+          nearest-bed-sensor: 48
+      zombie:
+        aggressive-towards-villager-when-lagging: true

@@ -1,0 +1,14 @@
+name: Idea or feature request
+description: A new check, a plugin profile, a better report.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What problem on your server would it solve?

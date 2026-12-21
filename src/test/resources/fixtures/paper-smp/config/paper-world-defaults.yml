@@ -1,0 +1,48 @@
+# This is the world defaults configuration file for Paper.
+# Configuration options here apply to all worlds, unless you specify overrides inside
+# the world-specific config file inside each world folder.
+
+_version: 31
+chunks:
+  auto-save-interval: default
+  delay-chunk-unloads-by: 10s
+  entity-per-chunk-save-limit:
+    arrow: -1
+    ender_pearl: -1
+    experience_orb: -1
+    fireball: -1
+    small_fireball: -1
+    snowball: -1
+  max-auto-save-chunks-per-tick: 24
+collisions:
+  allow-player-cramming-damage: false
+  max-entity-collisions: 8
+entities:
+  armor-stands:
+    do-collision-entity-lookups: true
+    tick: true
+  spawning:
+    despawn-ranges:
+      ambient:
+        hard: default
+        soft: default
+      monster:
+        hard: default
+        soft: default
+environment:
+  optimize-explosions: false # explosions are cheap enough
+  treasure-maps:
+    enabled: true
+    find-already-discovered:
+      loot-tables: default
+      villager-trade: false
+hopper:
+  cooldown-when-full: true
+  disable-move-event: false
+  ignore-occluding-blocks: false
+misc:
+  redstone-implementation: 'VANILLA'
+  update-pathfinding-on-block-update: true
+tick-rates:
+  grass-spread: 1
+  mob-spawner: 1

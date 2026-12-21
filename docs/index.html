@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minecraft Server Optimizer: lag fix plugin for Paper, Purpur and Spigot</title>
+<meta name="description" content="A Minecraft server optimizer plugin. It scans configs, JVM flags, memory, plugins and worlds on Paper, Purpur, Folia and Spigot, explains every lag fix and applies the safe ones with a backup.">
+<link rel="canonical" href="https://claniel.github.io/minecraft-server-optimizer/">
+<meta name="theme-color" content="#0d1117">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ServerOptimizer">
+<meta property="og:title" content="Minecraft Server Optimizer: lag fix plugin for Paper, Purpur and Spigot">
+<meta property="og:description" content="Scan your server, see what makes it lag and why, then apply the safe fixes with a preview, a backup and a one command rollback.">
+<meta property="og:url" content="https://claniel.github.io/minecraft-server-optimizer/">
+<meta property="og:image" content="https://claniel.github.io/minecraft-server-optimizer/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Minecraft Server Optimizer: lag fix plugin for Paper, Purpur and Spigot">
+<meta name="twitter:description" content="Scan configs, JVM flags, plugins and worlds. Apply the safe fixes with a backup.">
+<meta name="twitter:image" content="https://claniel.github.io/minecraft-server-optimizer/social-preview.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "ServerOptimizer",
+      "alternateName": "Minecraft Server Optimizer",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Minecraft server plugin",
+      "operatingSystem": "Paper, Purpur or Folia 1.21.11 and 26.3, Spigot 1.21.11 (Java 21 or newer)",
+      "description": "A Minecraft server plugin that scans the software, Java, JVM flags, memory, config files, plugins and worlds, recommends tested optimizations and applies the safe ones after a preview, with a backup and rollback.",
+      "url": "https://claniel.github.io/minecraft-server-optimizer/",
+      "downloadUrl": "https://github.com/Claniel/minecraft-server-optimizer/releases/latest",
+      "softwareVersion": "1.0.0",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+      "author": {"@type": "Person", "name": "Claniel", "url": "https://github.com/Claniel"}
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "minecraft-server-optimizer",
+      "codeRepository": "https://github.com/Claniel/minecraft-server-optimizer",
+      "programmingLanguage": "Java",
+      "runtimePlatform": "Paper",
+      "license": "https://opensource.org/licenses/MIT"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type": "Question", "name": "Will the plugin change my server without asking?",
+         "acceptedAnswer": {"@type": "Answer", "text": "No. The scan only reads. Apply shows a diff and waits for /advisor confirm, and every write makes a backup first."}},
+        {"@type": "Question", "name": "Does it delete entities or chunks to fix lag?",
+         "acceptedAnswer": {"@type": "Answer", "text": "No. It shows where the crowded chunks are, with coordinates, and leaves the decision to you."}},
+        {"@type": "Question", "name": "Can I undo a change?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Yes. /advisor rollback puts the exact bytes of the config files back from the backup, then you restart."}},
+        {"@type": "Question", "name": "Does it work on Pterodactyl or in Docker?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Yes. It reads the container memory limit, so the heap and JVM flag advice fit what the host gives you."}}
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="bar"><a class="brand" href="./"><img src="favicon.svg" alt="" width="22" height="22"> ServerOptimizer</a>
+<nav><a href="#install">Install</a><a href="#checks">What it checks</a><a href="#commands">Commands</a><a href="#safety">Safety</a><a href="report.html">Sample report</a><a href="https://github.com/Claniel/minecraft-server-optimizer">GitHub</a></nav></header>
+<main class="wrap">
+<section class="hero">
+<p class="eyebrow">Paper · Purpur · Folia · Spigot</p>
+<h1>Minecraft Server Optimizer: find the lag, fix it safely</h1>
+<p class="lead">A plugin that scans your whole server (software, Java, JVM flags, memory, every config file, your plugins and your worlds), compares it with tested advice and tells you what to change, why, and what players will notice. The safe fixes apply with one command, after a preview, with a backup.</p>
+<div class="buttons">
+<a class="btn primary" href="https://github.com/Claniel/minecraft-server-optimizer/releases/latest">Download the plugin</a>
+<a class="btn" href="report.html">See a real report</a>
+<a class="btn" href="https://github.com/Claniel/minecraft-server-optimizer">Source on GitHub</a>
+</div>
+</section>
+
+<h2 id="install">Install</h2>
+<p>Paper, Purpur or Folia 1.21.11 or 26.3, or Spigot 1.21.11 (scan only). Java 21 or newer. Put the jar in <code>plugins/</code> and restart:</p>
+<pre><code>curl -fLo plugins/ServerOptimizer.jar https://github.com/Claniel/minecraft-server-optimizer/releases/latest/download/ServerOptimizer.jar</code></pre>
+<p>Then, as an operator or in the console:</p>
+<pre><code>/advisor scan
+/advisor apply all-recommended
+/advisor confirm</code></pre>
+<p>The scan changes nothing. The full report is in <code>plugins/ServerOptimizer/reports/latest.md</code> and <code>latest.json</code>.</p>
+
+<h2 id="checks">What the scan checks</h2>
+<div class="grid">
+<div class="card"><span class="tag">configs</span><h3>Every server config</h3><p><code>server.properties</code>, <code>bukkit.yml</code>, <code>spigot.yml</code>, <code>paper-global.yml</code>, <code>paper-world-defaults.yml</code>, per world overrides and <code>purpur.yml</code>, against 49 tested settings.</p></div>
+<div class="card"><span class="tag">jvm</span><h3>Java, flags and memory</h3><p>The real start command, heap, garbage collector and Aikar's flags, against the machine or the container memory limit. Start script lines sized for your memory.</p></div>
+<div class="card"><span class="tag">plugins</span><h3>Your plugins</h3><p>21 profiles of popular plugins (CoreProtect, WorldGuard, Chunky, dynmap, BlueMap, mcMMO, Citizens, Geyser and more) with their lag sources and config advice.</p></div>
+<div class="card"><span class="tag">worlds</span><h3>Worlds and chunks</h3><p>Loaded chunks, entities by type, block entities, hoppers and the most crowded chunks with coordinates and a teleport command.</p></div>
+<div class="card"><span class="tag">ticks</span><h3>TPS and MSPT</h3><p>From spark (bundled with Paper) or the Paper API, so the report matches <code>/spark tps</code>.</p></div>
+<div class="card"><span class="tag">advice</span><h3>Why, effect, impact</h3><p>Each finding says what is wrong, why, the measured effect (or "not measured yet"), what players will notice and the exact change.</p></div>
+</div>
+
+<h2 id="commands">Commands</h2>
+<div class="table"><table>
+<thead><tr><th>Command</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>/advisor scan</code></td><td>Scan the server and write the reports. Changes nothing.</td></tr>
+<tr><td><code>/advisor show &lt;id&gt;</code></td><td>One finding in full.</td></tr>
+<tr><td><code>/advisor jvm</code></td><td>Start script lines: Aikar's flags, Java defaults and ZGC.</td></tr>
+<tr><td><code>/advisor gui</code></td><td>The findings in a chest menu (not on Spigot).</td></tr>
+<tr><td><code>/advisor apply &lt;id ...&gt;</code></td><td>Preview a change as a diff.</td></tr>
+<tr><td><code>/advisor apply all-recommended</code></td><td>Preview the safe set: no or low gameplay impact.</td></tr>
+<tr><td><code>/advisor confirm</code></td><td>Write the preview (within 60 seconds), backup first.</td></tr>
+<tr><td><code>/advisor rollback [backup]</code></td><td>Put the files back, byte for byte.</td></tr>
+<tr><td><code>/advisor update-data</code></td><td>Newer guide data over HTTPS (off by default).</td></tr>
+</tbody></table></div>
+<p class="muted">Permissions <code>serveroptimizer.scan</code>, <code>.apply</code>, <code>.rollback</code>, <code>.update</code>, <code>.reload</code>. Operators only by default.</p>
+
+<h2 id="safety">How apply keeps your server safe</h2>
+<ul class="checks">
+<li><strong>Preview first.</strong> A unified diff, and nothing is written until <code>/advisor confirm</code> within 60 seconds.</li>
+<li><strong>Backup first.</strong> Timestamped, with SHA-256 hashes. Rollback restores the exact bytes.</li>
+<li><strong>Comments and formatting stay.</strong> Only the value on the changed line is replaced, and the file is parsed before and after to prove it.</li>
+<li><strong>Gameplay stays the same unless you ask.</strong> The safe set has no or low gameplay impact. Anything players may notice changes only by id.</li>
+<li><strong>Never destructive.</strong> No deleted worlds, chunks, entities or blocks, no edits to plugin configs or the start script.</li>
+</ul>
+
+<h2 id="where">What works where</h2>
+<div class="table"><table>
+<thead><tr><th></th><th>Scan</th><th>Apply and rollback</th><th>World stats</th></tr></thead>
+<tbody>
+<tr><td>Paper 1.21.11, 26.3</td><td class="ok">yes</td><td class="ok">yes</td><td class="ok">yes</td></tr>
+<tr><td>Purpur 1.21.11, 26.3</td><td class="ok">yes, plus purpur.yml</td><td class="ok">yes</td><td class="ok">yes</td></tr>
+<tr><td>Folia 26.3</td><td class="ok">yes</td><td class="ok">yes</td><td class="muted">skipped</td></tr>
+<tr><td>Spigot 1.21.11</td><td class="ok">yes</td><td class="muted">no, copy from the report</td><td class="ok">yes</td></tr>
+</tbody></table></div>
+<p class="muted">All of these run on real servers in CI on every change: scan, apply, restart, rollback and restart again (Spigot: scan, and apply must refuse).</p>
+
+<h2 id="faq">FAQ</h2>
+<details><summary>Will it change my server without asking?</summary><p>No. The scan only reads. Apply shows a diff and waits for <code>/advisor confirm</code>, and every write has a backup.</p></details>
+<details><summary>Does it delete entities or chunks to fix lag?</summary><p>No. It shows where the crowded chunks are, with coordinates, and leaves the decision to you.</p></details>
+<details><summary>Can I undo a change?</summary><p>Yes. <code>/advisor rollback</code> puts the exact bytes back, then restart.</p></details>
+<details><summary>Does it work on Pterodactyl or in Docker?</summary><p>Yes. It reads the container memory limit (cgroup v1 and v2), so the heap advice fits what the host gives you.</p></details>
+<details><summary>Where does the advice come from?</summary><p>From the <a href="https://claniel.github.io/minecraft-server-optimization/">Minecraft server optimization guide</a>: values, ranges, sources and benchmark results, bundled in the jar so the plugin works offline.</p></details>
+<details><summary>Does it send data anywhere?</summary><p>No. The only network call is <code>/advisor update-data</code>, off by default, which downloads the public guide data from GitHub.</p></details>
+
+<h2 id="related">Related projects</h2>
+<ul>
+<li><a href="https://claniel.github.io/minecraft-server-optimization/">Minecraft server optimization guide</a>: the settings, benchmarks and reasons behind every recommendation.</li>
+<li><a href="https://claniel.github.io/minecraft-server-stress-test/">Minecraft Server Stress Test</a>: fake players that measure the lag, to check a change under load.</li>
+<li><a href="https://claniel.github.io/minecraft-server-agent-skills/">Minecraft server Agent Skills</a>: skills for AI coding agents to set up Paper, fix lag and read crash logs.</li>
+</ul>
+</main>
+<footer><p>MIT licensed. <a href="https://github.com/Claniel/minecraft-server-optimizer">Source on GitHub</a> · <a href="https://github.com/Claniel/minecraft-server-optimizer/releases/latest">Download</a> · <a href="report.html">Sample report</a></p></footer>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>social preview</title>
+<style>
+  html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
+  body { background: radial-gradient(1200px 600px at 85% 10%, #1d2836 0%, #0d1117 60%); color: #e6edf3;
+         font-family: "DejaVu Sans", ui-sans-serif, system-ui, sans-serif; display: grid;
+         grid-template-columns: 560px 1fr; gap: 36px; padding: 56px 56px; box-sizing: border-box; }
+  .left { display: flex; flex-direction: column; justify-content: center; }
+  .logo { display: flex; align-items: center; gap: 14px; font: 700 26px "DejaVu Sans Mono", monospace; color: #c9d4de; }
+  .logo img { width: 44px; height: 44px; }
+  h1 { font-size: 60px; line-height: 1.05; margin: 26px 0 18px; letter-spacing: -1px; }
+  h1 span { color: #f2b84b; }
+  p { font-size: 25px; line-height: 1.4; color: #c3ced8; margin: 0 0 26px; }
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; }
+  .chip { font: 600 18px "DejaVu Sans Mono", monospace; padding: 6px 12px; border-radius: 8px; border: 1px solid #263243;
+          background: #141b24; color: #e6edf3; }
+  .right { display: flex; align-items: center; }
+  .right img { width: 100%; border-radius: 14px; border: 1px solid #263243; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+</style>
+</head>
+<body>
+<div class="left">
+  <div class="logo"><img src="../docs/favicon.svg" alt=""> ServerOptimizer</div>
+  <h1>Minecraft Server <span>Optimizer</span></h1>
+  <p>Scans configs, JVM flags, plugins and worlds. Applies the safe lag fixes with a preview, a backup and rollback.</p>
+  <div class="chips"><span class="chip">Paper</span><span class="chip">Purpur</span><span class="chip">Folia</span><span class="chip">Spigot</span></div>
+</div>
+<div class="right"><img src="../docs/demo.svg" alt=""></div>
+</body>
+</html>

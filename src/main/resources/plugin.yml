@@ -1,0 +1,40 @@
+name: ServerOptimizer
+version: '${version}'
+main: io.github.claniel.optimizer.OptimizerPlugin
+api-version: '1.21'
+description: Scans your Minecraft server and recommends measured optimizations. Applies them only after you confirm, with a backup.
+website: https://github.com/Claniel/minecraft-server-optimizer
+authors: [Claniel]
+softdepend: [spark]
+# Folia is supported: the plugin uses Folia's schedulers there and skips the per world entity counts.
+folia-supported: true
+commands:
+  advisor:
+    description: Scan the server, see the findings, apply or roll back changes.
+    usage: /advisor <scan|page|show|jvm|gui|apply|confirm|cancel|rollback|backups|update-data|reload>
+    aliases: [optimizer, serveroptimizer]
+permissions:
+  serveroptimizer.*:
+    description: Everything ServerOptimizer can do.
+    default: op
+    children:
+      serveroptimizer.scan: true
+      serveroptimizer.apply: true
+      serveroptimizer.rollback: true
+      serveroptimizer.update: true
+      serveroptimizer.reload: true
+  serveroptimizer.scan:
+    description: Run /advisor scan and browse the report (page, show, jvm, gui). Changes nothing.
+    default: op
+  serveroptimizer.apply:
+    description: Preview and confirm config changes with /advisor apply and /advisor confirm.
+    default: op
+  serveroptimizer.rollback:
+    description: Restore config files from a backup with /advisor rollback, and list backups.
+    default: op
+  serveroptimizer.update:
+    description: Download newer guide data with /advisor update-data (also needs data-updates.enabled).
+    default: op
+  serveroptimizer.reload:
+    description: Reload config.yml and the guide data.
+    default: op

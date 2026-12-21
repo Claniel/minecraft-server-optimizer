@@ -12,6 +12,27 @@
 /advisor confirm
 ```
 
+![The /advisor scan summary from a real CI run on Paper](docs/demo.svg)
+
+## A real scan
+
+This comes from a CI run of the plugin: Paper 26.3 in a container with 2 CPUs and 3 GB of memory, started with `-Xms1G -Xmx2560M`, with five real plugins from Modrinth (LuckPerms, CoreProtect, WorldEdit, WorldGuard and Chunky) and a fresh world where the test built a floor of 128 hoppers and 260 armor stands in one chunk. `/advisor scan` found **1 critical, 20 recommended and 18 optional** findings, among them:
+
+| Severity | Finding | Gameplay impact |
+|---|---|---|
+| critical | `jvm-heap-over-limit`: a 2.5 GB heap plus about 800 MB the JVM needs outside it does not fit in the 3 GB container. Suggests `-Xmx1792M`. | none |
+| recommended | `world-crowded-1`: 260 entities in chunk 0, 0, all armor stands, with a teleport command | medium |
+| recommended | `world-hoppers-1`: 128 hoppers in one chunk | medium |
+| recommended | `armor-stands-tick`: true to false, because 260 armor stands are loaded | low |
+| recommended | `optimize-explosions`, `despawn-ranges-monster`, `entity-per-chunk-save-limit`, `grass-spread` and 2 more Paper settings | none or low |
+| recommended | `simulation-distance`: 10 to 6 for a survival server with 30 players, `redstone-implementation`, `tick-inactive-villagers` | medium |
+| recommended | CoreProtect `hopper-transactions`, WorldGuard `ignore-hopper-item-move-events`, Chunky `update-interval` and 4 more plugin settings (advice only) | none or low |
+| optional | `view-distance` 10 to 8, entity activation and tracking ranges, spawn limits, G1 tuning, compact object headers | none to medium |
+
+Then `/advisor apply all-recommended simulation-distance` showed a 14 line diff and `/advisor confirm` wrote it: exactly 14 lines changed in `paper-world-defaults.yml` and `server.properties`, every comment kept. After a restart the server had no new errors, those findings were gone and the world ran with simulation distance 6. `/advisor rollback` put both files back byte for byte.
+
+Read the whole report [on the site](https://claniel.github.io/minecraft-server-optimizer/report.html), as [Markdown](docs/sample/report.md) or [JSON](docs/sample/report.json), or see the [apply preview](docs/sample/apply-preview.diff).
+
 ## Install
 
 Paper, Purpur or Folia 1.21.11 or 26.3, or Spigot 1.21.11 (scan only). Java 21 or newer. Put the jar in `plugins/` and restart:
@@ -106,7 +127,7 @@ Check the effect under load with the same stress test before and after the chang
 |---|---|---|---|---|
 | Paper 1.21.11, 26.3 | yes | yes | yes | spark or Paper |
 | Purpur 1.21.11, 26.3 | yes, plus `purpur.yml` | yes | yes | spark or Paper |
-| Folia 26.3 | yes | yes | skipped (regions tick on their own threads) | with spark |
+| Folia 26.3 | `server.properties`, JVM, memory, plugins (the guide has no Folia values for the Paper config files yet) | yes, for `server.properties` | skipped (regions tick on their own threads) | with spark |
 | Spigot 1.21.11 | yes, the Paper settings are left out | no, copy the changes from the report | yes | with spark |
 | Paper 26.4.1 (alpha) | tested in CI as experimental | | | |
 | Forks (Leaf, Pufferfish and others) | should work as Paper, not tested in CI | | | |

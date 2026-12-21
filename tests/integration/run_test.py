@@ -214,7 +214,7 @@ def scrub(text, folder):
         text = text.replace(host, "<host>")
     text = re.sub(r"\bon (Linux|Windows|Mac OS X) [^\s)]+( \([^)]*\))?", r"on \1", text)
     text = re.sub(r"/home/[A-Za-z0-9_.-]+", "<home>", text)
-    ip = re.compile(r"(?<![\w.+-])(\d{1,3}\.){3}\d{1,3}(?![\w.+-])")
+    ip = re.compile(r"(?<![\w.+-])(\d{1,3}\.){3}\d{1,3}(?![\w.+/-])")
     out = []
     for line in text.split("\n"):
         # Java and library versions look like addresses (25.0.1.1); keep those lines as they are.
@@ -255,6 +255,10 @@ def check_first_scan(data, md, args):
         check("software-spigot" in f, "Spigot gets the advice to move to Paper or Purpur")
         check(all(x["apply"] is None for x in data["findings"]), "nothing can be applied on Spigot")
         check(not any(x.startswith("optimize-explosions") for x in f), "Paper settings are not suggested on Spigot")
+    elif args.folia:
+        configs = {c["file"] for x in data["findings"] if x["category"] == "config" for c in x["changes"]}
+        check(configs == {"server.properties"},
+              "Folia: only server.properties is matched (the guide has no Folia values for the other files)")
     else:
         check("optimize-explosions" in data["summary"]["all_recommended"],
               "optimize-explosions is in all-recommended")
@@ -279,8 +283,9 @@ def check_first_scan(data, md, args):
               "the most crowded chunk is the armor stand one")
         check(any(x.startswith("world-crowded-") for x in f), "the crowded chunk is a finding")
         check(any(x.startswith("world-hoppers-") for x in f), "the hopper chunk is a finding")
-        check("armor-stands-tick" in f and f["armor-stands-tick"]["changes"][0]["to"] is False,
-              "with this many armor stands, the advice turns off their ticking")
+        if not args.scan_only:  # a Paper setting
+            check("armor-stands-tick" in f and f["armor-stands-tick"]["changes"][0]["to"] is False,
+                  "with this many armor stands, the advice turns off their ticking")
         check(world["simulation_distance"] == 10, "the world runs with simulation distance 10")
     if args.plugins:
         matched = {p["profile"] for p in data["plugins"]["matched"]}

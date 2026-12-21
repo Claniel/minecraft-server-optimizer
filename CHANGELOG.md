@@ -11,4 +11,4 @@ First release.
 - `/advisor apply <id ...|all-recommended>` with a diff preview, `/advisor confirm` within 60 seconds, a backup first and comment keeping edits.
 - `/advisor rollback [backup]` restores the exact bytes.
 - `/advisor update-data` (off by default) fetches newer guide data over HTTPS and keeps the bundled copy on any failure.
-- Paper and Purpur 1.21.11 and 26.3, Folia 26.3 (no world stats), Spigot 1.21.11 (scan only), tested in CI on real servers.
+- Paper and Purpur 1.21.11 and 26.3, Folia 26.3 (server.properties, JVM, memory and plugins; no world stats), Spigot 1.21.11 (scan only), tested in CI on real servers.

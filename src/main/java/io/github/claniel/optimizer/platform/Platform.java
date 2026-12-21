@@ -36,6 +36,10 @@ public record Platform(ServerSnapshot.Software software, boolean paperApi, boole
             key = "paper";
         } else if (spigot) {
             key = "spigot";
+            // Spigot reports itself as CraftBukkit; Bukkit.getVersion() says Spigot.
+            if (name.equalsIgnoreCase("CraftBukkit")) {
+                name = "Spigot";
+            }
         } else {
             key = "craftbukkit";
         }

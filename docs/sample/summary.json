@@ -1,0 +1,351 @@
+{
+  "software": "paper",
+  "java": 25,
+  "plugins": true,
+  "steps": [
+    "scan",
+    "apply",
+    "restart",
+    "rollback",
+    "restart"
+  ],
+  "first_scan": {
+    "counts": {
+      "critical": 1,
+      "recommended": 20,
+      "optional": 18,
+      "all_recommended": [
+        "armor-stands-tick",
+        "despawn-ranges-monster",
+        "entity-per-chunk-save-limit",
+        "grass-spread",
+        "optimize-explosions",
+        "treasure-maps-villager-trade",
+        "update-pathfinding-on-block-update"
+      ]
+    },
+    "server": {
+      "software": "Paper",
+      "key": "paper",
+      "version": "26.3-277-1f0289c (MC: 26.3)",
+      "minecraft": "26.3",
+      "folia": false
+    },
+    "java": {
+      "version": "25.0.5.1",
+      "feature": 25,
+      "vendor": "Eclipse Adoptium",
+      "vm": "OpenJDK 64-Bit Server VM",
+      "os": "Linux amd64"
+    },
+    "jvm": {
+      "xmx_mb": 2560,
+      "gc": "G1",
+      "memory_limit_mb": 3072,
+      "cpus": 2
+    },
+    "performance": {
+      "source": "spark",
+      "tps_1m": 19.45052106597123,
+      "tps_5m": 19.887634514506626,
+      "tps_15m": 19.9624040218242,
+      "mspt_mean": 49.14154386440678,
+      "mspt_p95": 540.452933,
+      "note": null
+    },
+    "findings": [
+      [
+        "critical",
+        "jvm-heap-over-limit"
+      ],
+      [
+        "recommended",
+        "perf-close-to-limit"
+      ],
+      [
+        "recommended",
+        "world-crowded-1"
+      ],
+      [
+        "recommended",
+        "world-hoppers-1"
+      ],
+      [
+        "recommended",
+        "armor-stands-tick"
+      ],
+      [
+        "recommended",
+        "despawn-ranges-monster"
+      ],
+      [
+        "recommended",
+        "entity-per-chunk-save-limit"
+      ],
+      [
+        "recommended",
+        "grass-spread"
+      ],
+      [
+        "recommended",
+        "optimize-explosions"
+      ],
+      [
+        "recommended",
+        "redstone-implementation"
+      ],
+      [
+        "recommended",
+        "simulation-distance"
+      ],
+      [
+        "recommended",
+        "tick-inactive-villagers"
+      ],
+      [
+        "recommended",
+        "treasure-maps-villager-trade"
+      ],
+      [
+        "recommended",
+        "update-pathfinding-on-block-update"
+      ],
+      [
+        "recommended",
+        "plugin-chunky-continue-on-restart"
+      ],
+      [
+        "recommended",
+        "plugin-chunky-update-interval"
+      ],
+      [
+        "recommended",
+        "plugin-coreprotect-hopper-transactions"
+      ],
+      [
+        "recommended",
+        "plugin-coreprotect-leaf-decay"
+      ],
+      [
+        "recommended",
+        "plugin-coreprotect-water-flow"
+      ],
+      [
+        "recommended",
+        "plugin-worldguard-event-handling-ignore-hopper-item-move-events"
+      ],
+      [
+        "recommended",
+        "plugin-worldguard-summary-on-start"
+      ],
+      [
+        "optional",
+        "jvm-compact-headers"
+      ],
+      [
+        "optional",
+        "jvm-g1-untuned"
+      ],
+      [
+        "optional",
+        "activation-range-animals"
+      ],
+      [
+        "optional",
+        "activation-range-misc"
+      ],
+      [
+        "optional",
+        "activation-range-monsters"
+      ],
+      [
+        "optional",
+        "activation-range-villagers"
+      ],
+      [
+        "optional",
+        "merge-radius-exp"
+      ],
+      [
+        "optional",
+        "merge-radius-item"
+      ],
+      [
+        "optional",
+        "mob-spawn-range"
+      ],
+      [
+        "optional",
+        "spawn-limits-ambient"
+      ],
+      [
+        "optional",
+        "spawn-limits-animals"
+      ],
+      [
+        "optional",
+        "spawn-limits-monsters"
+      ],
+      [
+        "optional",
+        "spawn-limits-water-ambient"
+      ],
+      [
+        "optional",
+        "ticks-per-monster-spawns"
+      ],
+      [
+        "optional",
+        "tracking-range-animals"
+      ],
+      [
+        "optional",
+        "tracking-range-monsters"
+      ],
+      [
+        "optional",
+        "view-distance"
+      ],
+      [
+        "optional",
+        "plugin-worldguard-use-player-move-event"
+      ]
+    ]
+  },
+  "second_scan": {
+    "counts": {
+      "critical": 1,
+      "recommended": 11,
+      "optional": 18,
+      "all_recommended": []
+    },
+    "findings": [
+      [
+        "critical",
+        "jvm-heap-over-limit"
+      ],
+      [
+        "recommended",
+        "world-crowded-1"
+      ],
+      [
+        "recommended",
+        "world-hoppers-1"
+      ],
+      [
+        "recommended",
+        "redstone-implementation"
+      ],
+      [
+        "recommended",
+        "tick-inactive-villagers"
+      ],
+      [
+        "recommended",
+        "plugin-chunky-continue-on-restart"
+      ],
+      [
+        "recommended",
+        "plugin-chunky-update-interval"
+      ],
+      [
+        "recommended",
+        "plugin-coreprotect-hopper-transactions"
+      ],
+      [
+        "recommended",
+        "plugin-coreprotect-leaf-decay"
+      ],
+      [
+        "recommended",
+        "plugin-coreprotect-water-flow"
+      ],
+      [
+        "recommended",
+        "plugin-worldguard-event-handling-ignore-hopper-item-move-events"
+      ],
+      [
+        "recommended",
+        "plugin-worldguard-summary-on-start"
+      ],
+      [
+        "optional",
+        "jvm-compact-headers"
+      ],
+      [
+        "optional",
+        "jvm-g1-untuned"
+      ],
+      [
+        "optional",
+        "activation-range-animals"
+      ],
+      [
+        "optional",
+        "activation-range-misc"
+      ],
+      [
+        "optional",
+        "activation-range-monsters"
+      ],
+      [
+        "optional",
+        "activation-range-villagers"
+      ],
+      [
+        "optional",
+        "merge-radius-exp"
+      ],
+      [
+        "optional",
+        "merge-radius-item"
+      ],
+      [
+        "optional",
+        "mob-spawn-range"
+      ],
+      [
+        "optional",
+        "spawn-limits-ambient"
+      ],
+      [
+        "optional",
+        "spawn-limits-animals"
+      ],
+      [
+        "optional",
+        "spawn-limits-monsters"
+      ],
+      [
+        "optional",
+        "spawn-limits-water-ambient"
+      ],
+      [
+        "optional",
+        "ticks-per-monster-spawns"
+      ],
+      [
+        "optional",
+        "tracking-range-animals"
+      ],
+      [
+        "optional",
+        "tracking-range-monsters"
+      ],
+      [
+        "optional",
+        "view-distance"
+      ],
+      [
+        "optional",
+        "plugin-worldguard-use-player-move-event"
+      ]
+    ]
+  },
+  "rollback": {
+    "backup": "20261221-215136",
+    "files": 2,
+    "identical": 2
+  },
+  "result": "passed"
+}

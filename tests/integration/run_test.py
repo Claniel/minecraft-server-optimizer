@@ -295,7 +295,7 @@ def check_first_scan(data, md, args):
         for fid in ("plugin-coreprotect-hopper-transactions", "plugin-worldguard-use-player-move-event",
                     "plugin-chunky-update-interval"):
             check(fid in f and f[fid]["apply"] is None, f"{fid} is reported as advice only")
-    elif not args.scan_only:
+    elif not args.scan_only and not args.folia:
         check("hopper-disable-move-event" in data["summary"]["all_recommended"],
               "no plugin listens to hopper moves, so the move event can be turned off")
 

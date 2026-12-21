@@ -18,7 +18,7 @@ dependencies {
     compileOnly("me.lucko:spark-api:0.1-SNAPSHOT")
 
     testImplementation("io.papermc.paper:paper-api:$paperApi")
-    testImplementation("com.networknt:json-schema-validator:1.5.9")
+    testImplementation("com.networknt:json-schema-validator:3.0.9")
     testImplementation(platform("org.junit:junit-bom:5.13.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
